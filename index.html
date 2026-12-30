@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>AMC Biscuits</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AMC">
@@ -17,7 +17,7 @@ header .pg{margin-top:7px;font-size:17px;font-weight:600;color:#cfe6d4}
 .datepill{margin-left:auto;background:rgba(255,255,255,.13);border:1.5px solid rgba(255,255,255,.28);color:#f7f4e9;border-radius:999px;padding:9px 15px;font-weight:700;font-size:14.5px;white-space:nowrap}
 main{padding:18px 16px 8px;max-width:640px;margin:auto}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.grid2>div{min-width:0}input{width:100%;min-width:0;box-sizing:border-box}input[type=date]{-webkit-appearance:none;appearance:none;font-size:15px;padding-left:8px;padding-right:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.grid2>div{min-width:0}input{width:100%;min-width:0;box-sizing:border-box}input[type=date]{-webkit-appearance:none;appearance:none;font-size:16px;padding-left:8px;padding-right:4px}
 .grid2>.card{margin-bottom:0}
 .stat{min-height:138px;display:flex;flex-direction:column}
 .stat .lab{display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:16.5px;line-height:1.25}
@@ -67,7 +67,7 @@ h3{margin:16px 0 8px;font-size:17px}
 .backbtn{background:var(--chip);color:var(--grn);padding:10px 16px;border-radius:999px;font-size:14.5px}
 .amt{font-size:18px;font-weight:900;color:var(--grn);white-space:nowrap}
 @media(prefers-color-scheme:dark){.amt{color:#5fd68f}}
-body.compact main{padding:8px 8px 2px}body.compact .card{padding:9px;border-radius:15px;margin-bottom:7px}body.compact input,body.compact select{height:41px;border-radius:12px;font-size:14px}body.compact .search{height:43px;margin-bottom:7px}body.compact .shoprow{padding:8px 9px;border-radius:13px;margin-bottom:6px}body.compact button{padding:13px}body.compact .row{padding:10px 2px}body.compact label{margin:11px 0 6px}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}</style></head><body>
+body.compact main{padding:8px 8px 2px}body.compact .card{padding:9px;border-radius:15px;margin-bottom:7px}body.compact input,body.compact select{height:41px;border-radius:12px;font-size:16px}body.compact .search{height:43px;margin-bottom:7px}body.compact .shoprow{padding:8px 9px;border-radius:13px;margin-bottom:6px}body.compact button{padding:13px}body.compact .row{padding:10px 2px}body.compact label{margin:11px 0 6px}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}</style></head><body>
 <header><div class="hrow"><img src="logo-c.png" alt="AMC logo"><div><h1>AMC</h1><div class="pg" id="pgname">Home</div></div><div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px"><div class="datepill" id="datepill" style="margin-left:0"></div><button onclick="location.reload(true)" aria-label="Refresh" style="background:rgba(255,255,255,.13);border:1.5px solid rgba(255,255,255,.28);color:#f7f4e9;border-radius:999px;width:42px;height:42px;font-size:20px;flex:none;display:grid;place-items:center;padding:0;line-height:1">↻</button></div></div></header>
 <main id="app"></main>
 <nav id="nav"></nav>
