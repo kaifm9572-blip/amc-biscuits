@@ -109,7 +109,7 @@ function detail(id){let s=shop(id);if(!s)return'';
  return `<div class="card"><button class="backbtn" onclick="selShop=null;render()">← Back</button><h2 style="margin-top:14px;font-size:26px">${esc(s.name)}</h2><p class="mut">${esc(s.place||'')} ${esc(s.phone||'')}</p>
  <p style="font-size:17px">Balance <span class="red">${money(balance(id))}</span></p>
  ${page=='credits'?`<label>Collect amount (₹)</label><input id="collect" type="number" inputmode="numeric"><br><br><button class="btn" onclick="collect(${id})">Collect</button>`:''}
- <h3>Bills</h3>${bills.map(b=>`<div class="row"><span>${b.date}${b.old?' · Old bill':''}</span><b>${money(b.total)}</b></div>`).join('')||'<p class="mut">No bills</p>'}
+ <label>Phone number</label><input id="selphone" type="tel" value="${esc(s.phone||'')}" placeholder="Phone number"><button class="btn2" onclick="savePhone(${s.id})" style="margin:8px 0">Save Number</button><button onclick="delShop(${s.id})" style="background:#c0392b;color:#fff;margin-bottom:12px">Delete Shop</button><h3>Bills</h3>${bills.map(b=>`<div class="row"><span>${b.date}${b.old?' · Old bill':''}</span><b>${money(b.total)}</b></div>`).join('')||'<p class="mut">No bills</p>'}
  </div>`}
 window.collect=id=>{let a=+$('#collect').value;if(a>0){db.payments.push({id:Date.now(),shopId:id,amount:a,date:today()});save();render()}};
 function render(){document.body.classList.toggle('compact',page!=='home');nav();let h='';
