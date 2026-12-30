@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AMC Biscuits</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AMC">
+<meta name="theme-color" content="#0b4a2c">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f6f2e4;--card:#fffdf6;--ink:#1d2a20;--mut:#75806f;--grn:#14663f;--deep:#0b4a2c;--deep2:#083d24;--bright:#1faa59;--red:#d92d20;--line:#e2dbc2;--chip:#e6f4e9;--shadow:0 8px 24px rgba(20,70,40,.10);--navbg:rgba(255,253,246,.96)}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1f14;--card:#122b1c;--ink:#f4f1e4;--mut:#a7b8a2;--line:#274a35;--chip:#173d27;--shadow:0 8px 24px rgba(0,0,0,.35);--navbg:rgba(13,36,23,.96);--red:#ff6b5e}}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:172px;font-variant-numeric:tabular-nums}
+header{background:linear-gradient(160deg,#0e5a35,var(--deep) 55%,var(--deep2));color:#f7f4e9;padding:calc(20px + env(safe-area-inset-top)) 20px 26px;border-radius:0 0 30px 30px;box-shadow:0 12px 28px rgba(8,61,36,.28)}
+.hrow{display:flex;align-items:flex-end;gap:14px;max-width:640px;margin:auto}
+header img{width:62px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+header h1{margin:0;font-size:44px;line-height:1;font-weight:900;letter-spacing:.5px}
+header .pg{margin-top:7px;font-size:17px;font-weight:600;color:#cfe6d4}
+.datepill{margin-left:auto;background:rgba(255,255,255,.13);border:1.5px solid rgba(255,255,255,.28);color:#f7f4e9;border-radius:999px;padding:9px 15px;font-weight:700;font-size:14.5px;white-space:nowrap}
+main{padding:18px 16px 8px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.grid2>div{min-width:0}input{width:100%;min-width:0;box-sizing:border-box}input[type=date]{-webkit-appearance:none;appearance:none;font-size:15px;padding-left:8px;padding-right:4px}
+.grid2>.card{margin-bottom:0}
+.stat{min-height:138px;display:flex;flex-direction:column}
+.stat .lab{display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:16.5px;line-height:1.25}
+.stat b{font-size:33px;font-weight:900;display:block;margin:12px 0 8px;letter-spacing:-.5px}
+.stat .sub{color:var(--mut);font-weight:600;font-size:14.5px;margin-top:auto}
+.stat.sale{background:linear-gradient(155deg,#0e5a35,var(--deep2));border-color:transparent;color:#f7f4e9}
+.stat.sale .sub{color:#bcdcc4}
+.stat.bal{background:var(--card)}
+@media(prefers-color-scheme:dark){.stat.bal{background:transparent;border-color:#3a5c46}.stat.bal .lab{color:#c9d8c2}}
+.ic{width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.stat.bal .ic{background:var(--chip);color:var(--grn)}
+.ic svg{width:18px;height:18px}
+.mut{color:var(--mut)} .red{color:var(--red);font-weight:800}
+button{font:inherit;border:0;border-radius:20px;padding:16px;font-weight:800;cursor:pointer}
+button:active{transform:scale(.985)}
+.btn{background:linear-gradient(160deg,#25b863,#159a4c);color:#fff;width:100%;box-shadow:0 8px 18px rgba(21,154,76,.28);font-size:17px}
+.btn2{background:linear-gradient(160deg,#12663e,var(--deep2));color:#fff;width:100%;box-shadow:0 8px 18px rgba(8,61,36,.25);font-size:17px}
+.bigbtn{min-height:86px;font-size:22px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.bigbtn small{font-size:14px;font-weight:600;opacity:.85}
+input,select{font:inherit;width:100%;height:54px;border:1.5px solid var(--line);border-radius:17px;padding:0 15px;background:var(--card);color:var(--ink);outline:none;font-weight:600;box-shadow:0 3px 10px rgba(20,70,40,.05)}
+input:focus,select:focus{border-color:var(--bright);box-shadow:0 0 0 3px rgba(31,170,89,.22)}
+input::placeholder{color:var(--mut);font-weight:500}
+label{font-weight:700;display:block;margin:14px 0 7px;font-size:14.5px;color:var(--mut)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1.5px solid var(--line)}
+.row:last-child{border:0}
+.shoprow{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:15px 16px;margin-bottom:11px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(150deg,#1a7a49,var(--deep));color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px;flex:none;box-shadow:0 5px 12px rgba(8,61,36,.25)}
+nav{position:fixed;left:10px;right:10px;bottom:58px;max-width:620px;margin:auto;background:var(--navbg);backdrop-filter:blur(12px);border:1.5px solid var(--line);border-radius:26px;box-shadow:0 14px 34px rgba(0,0,0,.18);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px}
+nav button{background:none;color:var(--mut);padding:8px 2px 7px;font-size:12.5px;border-radius:999px;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700}
+nav button svg{width:21px;height:21px}
+nav button.on{background:linear-gradient(160deg,#14663f,var(--deep2));color:#fff;box-shadow:0 6px 14px rgba(8,61,36,.3)}
+.pill{background:linear-gradient(160deg,#14663f,var(--deep2));color:#fff;border-radius:14px;padding:9px 14px;font-weight:900;font-size:17px;white-space:nowrap}
+.qty{display:flex;align-items:center;gap:9px}
+.qty button{width:42px;height:42px;padding:0;border-radius:14px;background:var(--chip);color:var(--grn);font-size:20px}
+.qty b{min-width:22px;text-align:center;font-size:17px}
+.hidden{display:none}
+h2{margin:2px 0 13px;font-size:21px;font-weight:900}
+h3{margin:16px 0 8px;font-size:17px}
+.sec{font-size:21px;font-weight:900;margin:20px 2px 12px}
+.search{margin-bottom:14px;height:56px;border-radius:19px;font-size:16px}
+.pick{border:1.5px solid var(--line);border-radius:17px;margin-top:7px;overflow:hidden;box-shadow:var(--shadow)}
+.pick div{padding:14px 15px;background:var(--card);border-bottom:1.5px solid var(--line);font-weight:700;cursor:pointer}
+.pick div:last-child{border:0}
+.totalcard{background:linear-gradient(155deg,#0e5a35,var(--deep2));border:0;color:#f7f4e9}
+.totalcard .mut{color:#bcdcc4}
+.totalcard b.big{font-size:34px;font-weight:900}
+.backbtn{background:var(--chip);color:var(--grn);padding:10px 16px;border-radius:999px;font-size:14.5px}
+.amt{font-size:18px;font-weight:900;color:var(--grn);white-space:nowrap}
+@media(prefers-color-scheme:dark){.amt{color:#5fd68f}}
+body.compact main{padding:14px 13px 6px}body.compact .card{padding:14px;border-radius:20px;margin-bottom:11px}body.compact input,body.compact select{height:48px;border-radius:15px}body.compact .search{height:50px;margin-bottom:11px}body.compact .shoprow{padding:12px 13px;border-radius:17px;margin-bottom:9px}body.compact button{padding:13px}body.compact .row{padding:10px 2px}body.compact label{margin:11px 0 6px}</style></head><body>
+<header><div class="hrow"><img src="logo-c.png" alt="AMC logo"><div><h1>AMC</h1><div class="pg" id="pgname">Home</div></div><div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px"><div class="datepill" id="datepill" style="margin-left:0"></div><button onclick="location.reload(true)" aria-label="Refresh" style="background:rgba(255,255,255,.13);border:1.5px solid rgba(255,255,255,.28);color:#f7f4e9;border-radius:999px;width:42px;height:42px;font-size:20px;flex:none;display:grid;place-items:center;padding:0;line-height:1">↻</button></div></div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s), money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+let db=JSON.parse(localStorage.getItem('amc_v1')||'null')||{products:['Boost 5kg Jar','Boost 3kg Kit','Horlicks 5kg Jar','Horlicks 3kg Kit','Mint 5kg Jar','Mint 3kg Kit'].map((name,i)=>({id:i+1,name,price:0,stock:0})),shops:[],sales:[],payments:[]};
+let page='home',bill={shopId:null,items:{}},selShop=null;
+const SYNC_URL='https://script.google.com/macros/s/AKfycbxiC_rJe9j7mFMjomHJ4O_PjQo1oH-ENLg4Y_4Kv8nG10_Mca4E5sdUuJ6G3ELZ7Ab5NQ/exec';
+const SYNC_TOKEN='ac3a2afffc505d95101261e973f9714e';
+let syncTimer=null;
+function pushSync(){clearTimeout(syncTimer);syncTimer=setTimeout(()=>{fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:SYNC_TOKEN,data:db})}).catch(()=>{})},800)}
+const save=()=>{db.updatedAt=Date.now();localStorage.setItem('amc_v1',JSON.stringify(db));pushSync()};
+async function pullSync(){try{const r=await fetch(SYNC_URL+'?token='+SYNC_TOKEN);const remote=await r.json();if(remote&&remote.products&&(remote.updatedAt||0)>(db.updatedAt||0)){db=remote;localStorage.setItem('amc_v1',JSON.stringify(db));render()}else if(db.shops.length||db.sales.length){pushSync()}}catch(e){}}
+pullSync();
+const shop=id=>db.shops.find(s=>s.id==id);
+const balance=id=>db.sales.filter(s=>s.shopId==id).reduce((a,s)=>a+s.total-s.paid,0)-db.payments.filter(p=>p.shopId==id).reduce((a,p)=>a+p.amount,0);
+const creditors=()=>db.shops.map(s=>({...s,bal:balance(s.id)})).filter(s=>s.bal>0).sort((a,b)=>b.bal-a.bal);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
+ credits:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>',
+ shops:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l1.5-3h13L20 7"/><path d="M4 7v13h16V7"/><path d="M9 20v-6h6v6"/></svg>',
+ stock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+ bills:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>',
+ cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="3"/></svg>',
+ wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v3"/><path d="M3 7v10a2 2 0 0 0 2 2h16v-9H6a3 3 0 0 1-3-3z"/><circle cx="16.5" cy="14.5" r="1" fill="currentColor"/></svg>'};
+const PAGES={home:'Home',credits:'Credits',shops:'Shops',stock:'Truck Stock',bills:'Bills',bill:'New Bill'};
+function nav(){let t=[['home','Home'],['credits','Credits'],['shops','Shops'],['stock','Stock'],['bills','Bills']];
+$('#nav').innerHTML=t.map(x=>`<button class="${page==x[0]?'on':''}" onclick="go('${x[0]}')">${I[x[0]]}${x[1]}</button>`).join('');
+$('#pgname').textContent=selShop?(shop(selShop)?.name||'Shop'):(PAGES[page]||'Home');
+$('#datepill').textContent=fmtDate()}
+function go(p){page=p;selShop=null;render();window.scrollTo(0,0)}
+function shopRows(list){return list.length?list.map(s=>`<div class="shoprow" onclick="selShop=${s.id};render()"><div style="display:flex;gap:12px;align-items:center;min-width:0"><div class="avatar">${esc((s.name[0]||'?').toUpperCase())}</div><div><b style="font-size:17px">${esc(s.name)}</b><div class="mut">${esc(s.place||'')}</div></div></div><span class="red" style="font-size:18px">${money(s.bal??balance(s.id))}</span></div>`).join(''):'<p class="mut" style="padding:4px 2px">No creditors</p>'}
+function detail(id){let s=shop(id);if(!s)return'';
+ let bills=db.sales.filter(x=>x.shopId==id).slice().reverse();
+ return `<div class="card"><button class="backbtn" onclick="selShop=null;render()">← Back</button><h2 style="margin-top:14px;font-size:26px">${esc(s.name)}</h2><p class="mut">${esc(s.place||'')} ${esc(s.phone||'')}</p>
+ <p style="font-size:17px">Balance <span class="red">${money(balance(id))}</span></p>
+ ${page=='credits'?`<label>Collect amount (₹)</label><input id="collect" type="number" inputmode="numeric"><br><br><button class="btn" onclick="collect(${id})">Collect</button>`:''}
+ <h3>Bills</h3>${bills.map(b=>`<div class="row"><span>${b.date}${b.old?' · Old bill':''}</span><b>${money(b.total)}</b></div>`).join('')||'<p class="mut">No bills</p>'}
+ </div>`}
+window.collect=id=>{let a=+$('#collect').value;if(a>0){db.payments.push({id:Date.now(),shopId:id,amount:a,date:today()});save();render()}};
+function render(){document.body.classList.toggle('compact',page!=='home');nav();let h='';
+ if(selShop){$('#app').innerHTML=detail(selShop);nav();return}
+ if(page=='home'){let ts=db.sales.filter(s=>s.date==today()&&!s.old).reduce((a,s)=>a+s.total,0);
+  let coll=db.sales.filter(s=>s.date==today()&&!s.old).reduce((a,s)=>a+(s.paid||0),0)+db.payments.filter(p=>p.date==today()).reduce((a,p)=>a+p.amount,0);
+  let cr=creditors(),bal=cr.reduce((a,s)=>a+s.bal,0),stock=db.products.reduce((a,p)=>a+p.stock,0);
+  h=`<div class="grid2">
+  <div class="card stat sale"><div class="lab"><span class="ic">${I.cash}</span>Today's Sale</div><b>${money(ts)}</b><div class="sub">Collected ${money(coll)}</div></div>
+  <div class="card stat bal"><div class="lab"><span class="ic">${I.wallet}</span>Balance to Collect</div><b class="red">${money(bal)}</b><div class="sub">${cr.length} shop${cr.length==1?'':'s'} to collect</div></div></div>
+  <div class="grid2" style="margin-top:12px"><button class="btn bigbtn" onclick="go('bill')">Billing</button><button class="btn2 bigbtn" onclick="go('stock')">Stock<small>${stock} items</small></button></div>
+  <div class="sec">Creditors</div>${shopRows(cr)}`}
+ else if(page=='credits'){h=`<input class="search" placeholder="Search credits…" oninput="filterCredits(this.value)">
+  <div class="card totalcard"><div class="mut" style="font-weight:700">Total to Collect</div><b class="big">${money(creditors().reduce((a,s)=>a+s.bal,0))}</b></div>
+  <div class="sec">Creditors</div><div id="clist">${shopRows(creditors())}</div>
+  <div class="card"><h2>Add Old Bill / Credit</h2>
+  <label>Shop</label><input placeholder="Search shop…" oninput="pickList(this.value,'oldpick',id=>{window._oldShop=id;document.getElementById('oldsel').textContent=shop(id).name})">
+  <div id="oldpick"></div><p id="oldsel" class="mut">Select a shop</p>
+  <div class="grid2"><div><label>Bill date</label><input id="olddate" type="date" value="${today()}"></div>
+  <div><label>Amount (₹)</label><input id="oldamt" type="number" inputmode="numeric"></div></div>
+  <label>Balance still to collect (₹)</label><input id="oldbal" type="number" placeholder="Leave blank for full balance">
+  <label>Note (optional)</label><input id="oldnote" placeholder="e.g. Boost 2 jar, Dec bill"><br><br>
+  <button class="btn2" onclick="addOld()">+ Add Old Bill / Credit</button></div>`}
+ else if(page=='shops'){h=`<input class="search" placeholder="Search shop / place" oninput="filterShops(this.value)"><div id="slist">${shopRows(db.shops.map(s=>({...s,bal:balance(s.id)})))}</div>
+  <div class="card"><h2>Add Shop</h2><label>Shop name</label><input id="sname"><label>Place</label><input id="splace"><label>Phone</label><input id="sphone"><br><br><button class="btn2" onclick="addShop()">+ Add Shop</button></div>`}
+ else if(page=='stock'){h=`<input class="search" placeholder="Search stock…" oninput="filterStock(this.value)"><div id="plist">${productCards(db.products)}</div>`}
+ else if(page=='bills'){h=`<input class="search" placeholder="Search by shop name" oninput="filterBills(this.value)"><div id="blist">${billRows(db.sales.slice().reverse())}</div>
+  <div class="card"><h2>Backup</h2><button class="btn2" onclick="exportData()">Export backup</button><br><br>
+  <label>Import backup</label><input type="file" accept=".json" onchange="importData(this)"></div>`}
+ else if(page=='bill'){let total=db.products.reduce((a,p)=>a+(bill.items[p.id]||0)*p.price,0);
+  h=`<div class="card"><h2>New Bill</h2><label>Select shop</label>
+  <input placeholder="Search shop…" oninput="pickList(this.value,'billpick',id=>{bill.shopId=id;render()})"><div id="billpick"></div>
+  <p class="mut" style="font-weight:700">${bill.shopId==0?'Cash sale':bill.shopId?esc(shop(bill.shopId).name):'Select a shop'}</p>
+  <button class="btn2" onclick="bill.shopId=0;render()">Cash sale</button>
+  <label>Date</label><input id="billdate" type="date" value="${today()}">
+  ${db.products.map(p=>`<div class="row"><div><b style="font-size:16.5px">${p.name}</b><div class="mut">${money(p.price)} · Stock ${p.stock}</div></div>
+  <div class="qty"><button onclick="qty(${p.id},-1)">−</button><b>${bill.items[p.id]||0}</b><button onclick="qty(${p.id},1)">+</button></div></div>`).join('')}
+  <div class="row" style="border:0"><span class="mut" style="font-weight:700">Total</span><b style="font-size:24px">${money(total)}</b></div>
+  <label>Paid (₹)</label><input id="paid" type="number" inputmode="numeric"><br><br>
+  <button class="btn" onclick="saveBill(${total})">Save Bill</button></div>`}
+ $('#app').innerHTML=h;nav()}
+function productCards(list){return list.map(p=>`<div class="card"><div class="row" style="border:0;padding-top:2px"><div><b style="font-size:18px">${p.name}</b><div class="mut">Price ${money(p.price)}</div></div><span class="pill">${p.stock} +</span></div>
+ <div class="grid2"><div><label>Price (₹)</label><input type="number" value="${p.price}" onchange="setPrice(${p.id},this.value)"></div>
+ <div><label>Load stock</label><input id="load${p.id}" type="number"></div></div><br>
+ <button class="btn2" onclick="loadStock(${p.id})">+ Load</button></div>`).join('')||'<p class="mut">No stock item found</p>'}
+function billRows(list){return list.map(b=>{let bal=b.total-(b.paid||0);return `<div class="shoprow" style="cursor:default"><div><b style="font-size:17px">${b.shopId?esc(shop(b.shopId)?.name||'Shop'):'Cash sale'}</b><div class="mut">${b.date}${b.old?' · Old bill':''}</div><div class="mut">Paid ${money(b.paid||0)}</div><div class="red">Balance ${money(bal)}</div></div><span class="amt">${money(b.total)}</span></div>`}).join('')||'<p class="mut">No bills</p>'}
+window.pickList=(q,id,cb)=>{window._cb=cb;let list=db.shops.filter(s=>(s.name+' '+(s.place||'')).toLowerCase().includes(q.toLowerCase()));
+ document.getElementById(id).innerHTML='<div class="pick">'+list.map(s=>`<div onclick="_cb(${s.id})">${esc(s.name)} <span class="mut">${esc(s.place||'')}</span></div>`).join('')+'</div>'};
+window.filterCredits=q=>{$('#clist').innerHTML=shopRows(creditors().filter(s=>(s.name+' '+s.place+' '+s.bal).toLowerCase().includes(q.toLowerCase())))};
+window.filterShops=q=>{$('#slist').innerHTML=shopRows(db.shops.filter(s=>(s.name+' '+s.place).toLowerCase().includes(q.toLowerCase())).map(s=>({...s,bal:balance(s.id)})))};
+window.filterStock=q=>{$('#plist').innerHTML=productCards(db.products.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())))};
+window.filterBills=q=>{$('#blist').innerHTML=billRows(db.sales.slice().reverse().filter(b=>(shop(b.shopId)?.name||'Cash').toLowerCase().includes(q.toLowerCase())))};
+window.addShop=()=>{let n=$('#sname').value.trim();if(!n)return alert('Shop name venam');
+ db.shops.push({id:Date.now(),name:n,place:$('#splace').value.trim(),phone:$('#sphone').value.trim()});save();render()};
+window.addOld=()=>{if(!window._oldShop)return alert('Shop select cheyyu');let amt=+$('#oldamt').value;if(!amt)return alert('Amount venam');
+ let bal=$('#oldbal').value?+$('#oldbal').value:amt;
+ db.sales.push({id:Date.now(),shopId:_oldShop,date:$('#olddate').value||today(),total:amt,paid:amt-bal,old:true,note:$('#oldnote').value,items:[]});save();render()};
+window.qty=(id,d)=>{bill.items[id]=Math.max(0,(bill.items[id]||0)+d);render()};
+window.saveBill=total=>{if(bill.shopId===null)return alert('Shop select cheyyu');if(!total)return alert('Items add cheyyu');
+ let items=db.products.filter(p=>bill.items[p.id]).map(p=>({id:p.id,name:p.name,qty:bill.items[p.id],price:p.price}));
+ items.forEach(i=>{db.products.find(p=>p.id==i.id).stock-=i.qty});
+ db.sales.push({id:Date.now(),shopId:bill.shopId||null,date:$('#billdate').value||today(),total,paid:+$('#paid').value||0,items});
+ bill={shopId:null,items:{}};save();go('home')};
+window.setPrice=(id,v)=>{db.products.find(p=>p.id==id).price=+v||0;save()};
+window.loadStock=id=>{let p=db.products.find(p=>p.id==id);p.stock+=+document.getElementById('load'+id).value||0;save();render()};
+window.exportData=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='amc-backup.json';a.click()};
+window.importData=input=>{let f=input.files[0];if(!f)return;f.text().then(t=>{db=JSON.parse(t);save();render()})};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script></body></html>
