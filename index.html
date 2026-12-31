@@ -126,7 +126,7 @@ const lastPurPrice=(name,pid)=>{let x=(db.purchases||[]).slice().reverse().find(
  else if(page=='credits'){h=`<input class="search" placeholder="Search credits…" oninput="filterCredits(this.value)">
   <div class="card totalcard"><div class="mut" style="font-weight:700">Total to Collect</div><b class="big">${money(creditors().reduce((a,s)=>a+s.bal,0))}</b></div>
   <div class="sec">Creditors</div><div id="clist">${shopRows(creditors())}</div>
-  <div class="card" onclick="let b=document.getElementById('oldbillbody');b.style.display=b.style.display=='none'?'block':'none'"><h2>+ Add Old Bill / Credit</h2><div id="oldbillbody" style="display:none" onclick="event.stopPropagation()">
+  <div class="card" onclick="let b=document.getElementById('oldbillbody');b.style.display=b.style.display=='none'?'block':'none'"><h2 style="text-align:center">+ Add Old Bill / Credit</h2><div id="oldbillbody" style="display:none" onclick="event.stopPropagation()">
   <label>Shop</label><input id="oldshopsearch" placeholder="Search shop…" value="${window._oldShop?esc(shop(window._oldShop)?.name||''):''}" onfocus="this.select();pickList('','oldpick',id=>{window._oldShop=id;document.getElementById('oldshopsearch').value=shop(id).name;document.getElementById('oldpick').innerHTML=''})" oninput="pickList(this.value,'oldpick',id=>{window._oldShop=id;document.getElementById('oldshopsearch').value=shop(id).name;document.getElementById('oldpick').innerHTML=''})">
   <div id="oldpick"></div>
   <div class="grid2"><div><label>Bill date</label><input id="olddate" type="date" value="${today()}"></div>
