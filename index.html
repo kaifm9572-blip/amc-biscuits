@@ -151,7 +151,7 @@ function render(){document.body.classList.toggle('compact',page!=='home');nav();
   <label>Paid (₹)</label><input id="paid" type="number" inputmode="numeric"><br><br>
   <button class="btn" onclick="saveBill(${total})">Save Bill</button></div>`}
  $('#app').innerHTML=h;nav()}
-function productCards(list){return list.map(p=>`<div class="card"><div class="row" style="border:0;padding-top:2px"><div><b style="font-size:18px">${p.name}</b><div class="mut">Price/kg ${money(p.price)}</div></div><span style="display:flex;gap:8px;align-items:center"><span class="pill">${p.stock} +</span><button onclick="delProduct(${p.id})" style="width:auto;padding:7px 10px;background:#c0392b;color:#fff;border-radius:10px;font-size:13px">Delete</button></span></div>
+function productCards(list){return list.map(p=>`<div class="card"><div class="row" style="border:0;padding-top:2px"><div><b style="font-size:18px">${p.name}</b><div class="mut">Price/kg ${money(p.price)}</div></div><span style="display:flex;gap:8px;align-items:center"><span style="display:flex;align-items:center;gap:2px;height:38px;box-sizing:border-box;background:linear-gradient(160deg,#14663f,var(--deep2));color:#fff;border-radius:10px;padding:0 6px;font-weight:900;font-size:16px;white-space:nowrap"><button onclick="stockStep(${p.id},-1)" style="width:26px;height:38px;padding:0;background:none;color:#fff;font-size:18px">−</button>${p.stock}<button onclick="stockStep(${p.id},1)" style="width:26px;height:38px;padding:0;background:none;color:#fff;font-size:18px">+</button></span><button onclick="delProduct(${p.id})" style="width:auto;height:38px;box-sizing:border-box;padding:0 10px;background:#c0392b;color:#fff;border-radius:10px;font-size:13px">Delete</button></span></div>
  <div class="grid2"><div><label>Price/kg (₹)</label><input type="number" value="${p.price}" onchange="setPrice(${p.id},this.value)"></div>
  <div><label>Qty</label><input id="load${p.id}" type="number"></div></div><br>
  <button class="btn2" onclick="loadStock(${p.id})">+ Load</button></div>`).join('')||'<p class="mut">No stock item found</p>'}
@@ -174,7 +174,7 @@ window.saveBill=total=>{if(bill.shopId===null)return alert('Shop select cheyyu')
  db.sales.push({id:Date.now(),shopId:bill.shopId||null,date:$('#billdate').value||today(),total,paid:+$('#paid').value||0,items});
  bill={shopId:null,items:{}};save();go('home')};
 window.setPrice=(id,v)=>{db.products.find(p=>p.id==id).price=+v||0;save()};
-window.loadStock=id=>{let p=db.products.find(p=>p.id==id);p.stock+=+document.getElementById('load'+id).value||0;save();render()};
+window.stockStep=(id,d)=>{let p=db.products.find(x=>x.id==id);if(!p)return;p.stock=Math.max(0,p.stock+d);save();render()};window.loadStock=id=>{let p=db.products.find(p=>p.id==id);p.stock+=+document.getElementById('load'+id).value||0;save();render()};
 window.exportData=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='amc-backup.json';a.click()};
 window.importData=input=>{let f=input.files[0];if(!f)return;f.text().then(t=>{db=JSON.parse(t);save();render()})};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
