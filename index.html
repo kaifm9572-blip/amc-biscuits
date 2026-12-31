@@ -127,7 +127,7 @@ const lastPurPrice=(name,pid)=>{let x=(db.purchases||[]).slice().reverse().find(
   <div class="card totalcard"><div class="mut" style="font-weight:700">Total to Collect</div><b class="big">${money(creditors().reduce((a,s)=>a+s.bal,0))}</b></div>
   <div class="sec">Creditors</div><div id="clist">${shopRows(creditors())}</div>
   <div class="card" onclick="let b=document.getElementById('oldbillbody');b.style.display=b.style.display=='none'?'block':'none'"><h2>+ Add Old Bill / Credit</h2><div id="oldbillbody" style="display:none" onclick="event.stopPropagation()">
-  <label>Shop</label><input id="oldshopsearch" placeholder="Search shop…" value="${window._oldShop?esc(shop(window._oldShop)?.name||''):''}" oninput="pickList(this.value,'oldpick',id=>{window._oldShop=id;document.getElementById('oldshopsearch').value=shop(id).name;document.getElementById('oldpick').innerHTML=''})">
+  <label>Shop</label><input id="oldshopsearch" placeholder="Search shop…" value="${window._oldShop?esc(shop(window._oldShop)?.name||''):''}" onfocus="this.select();pickList('','oldpick',id=>{window._oldShop=id;document.getElementById('oldshopsearch').value=shop(id).name;document.getElementById('oldpick').innerHTML=''})" oninput="pickList(this.value,'oldpick',id=>{window._oldShop=id;document.getElementById('oldshopsearch').value=shop(id).name;document.getElementById('oldpick').innerHTML=''})">
   <div id="oldpick"></div>
   <div class="grid2"><div><label>Bill date</label><input id="olddate" type="date" value="${today()}"></div>
   <div><label>Amount (₹)</label><input id="oldamt" type="number" inputmode="numeric"></div></div>
@@ -141,7 +141,7 @@ const lastPurPrice=(name,pid)=>{let x=(db.purchases||[]).slice().reverse().find(
   <label>Import backup</label><input type="file" accept=".json" onchange="importData(this)"></div>`}
  else if(page=='bill'){let total=db.products.reduce((a,p)=>a+(bill.items[p.id]||0)*p.price,0);
   h=`<div class="card"><h2>New Bill</h2><label>Select shop</label>
-  <input id="billshopsearch" placeholder="Search shop…" value="${bill.shopId?esc(shop(bill.shopId)?.name||''):''}" oninput="pickList(this.value,'billpick',id=>{bill.shopId=id;render()})"><div id="billpick"></div>
+  <input id="billshopsearch" placeholder="Search shop…" value="${bill.shopId?esc(shop(bill.shopId)?.name||''):''}" onfocus="this.select();pickList('','billpick',id=>{bill.shopId=id;render()})" oninput="pickList(this.value,'billpick',id=>{bill.shopId=id;render()})"><div id="billpick"></div>
   <div class="grid2" style="margin-top:10px"><button class="btn2" onclick="bill.pay='Cash';render()" style="background:${(bill.pay||'Cash')=='Cash'?'#14663f':'#2e3b34'};color:${(bill.pay||'Cash')=='Cash'?'#000':'#fff'};font-weight:900;font-size:17px">${(bill.pay||'Cash')=='Cash'?'✓ ':''}Cash</button><button class="btn2" onclick="bill.pay='GPay';render()" style="background:${bill.pay=='GPay'?'#14663f':'#2e3b34'};color:${bill.pay=='GPay'?'#000':'#fff'};font-weight:900;font-size:17px">${bill.pay=='GPay'?'✓ ':''}GPay</button></div>
   <label>Date</label><input id="billdate" type="date" value="${today()}">
   ${db.products.map(p=>`<div class="row"><div><b style="font-size:16.5px">${p.name}</b><div class="mut">${money(p.price)} · Stock ${p.stock}</div></div>
