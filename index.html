@@ -102,7 +102,7 @@ const PAGES={home:'Home',credits:'Credits',shops:'Shops',stock:'Truck Stock',bil
 function nav(){let t=[['home','Home'],['credits','Credits'],['shops','Shops'],['stock','Stock'],['bills','Bills']];
 $('#nav').innerHTML=t.map(x=>`<button class="${page==x[0]?'on':''}" onclick="go('${x[0]}')">${I[x[0]]}${x[1]}</button>`).join('');
 $('#pgname').textContent=selShop?(shop(selShop)?.name||'Shop'):(PAGES[page]||'Home');
-$('#datepill').textContent=fmtDate();let _np=document.getElementById('netpill');if(_np)_np.innerHTML='<span style="width:20px;height:20px;display:inline-grid">'+I.wallet+'</span>'+money(db.sales.filter(s=>!s.old).reduce((a,s)=>a+s.total,0)-(db.purchases||[]).reduce((a,x)=>a+(x.qty||0)*(x.price||0),0))}
+$('#datepill').textContent=fmtDate();let _np=document.getElementById('netpill');if(_np)_np.innerHTML='<span style="width:20px;height:20px;display:inline-grid">'+I.wallet+'</span>'+money(Math.max(0,db.sales.filter(s=>!s.old).reduce((a,s)=>a+s.total,0)-(db.purchases||[]).reduce((a,x)=>a+(x.qty||0)*(x.price||0),0)))}
 function go(p){page=p;selShop=null;if(p=='bill')bill.pay='Cash';render();window.scrollTo(0,0)}
 function shopRows(list){return list.length?list.map(s=>`<div class="shoprow" onclick="selShop=${s.id};render()"><div style="display:flex;gap:12px;align-items:center;min-width:0"><div class="avatar">${esc((s.name[0]||'?').toUpperCase())}</div><div><b style="font-size:17px">${esc(s.name)}</b><div class="mut">${esc(s.place||'')}</div></div></div><span style="display:flex;gap:8px;align-items:center"><span class="red" style="font-size:18px">${money(s.bal??balance(s.id))}</span></span></div>`).join(''):'<p class="mut" style="padding:4px 2px">No creditors</p>'}
 function detail(id){let s=shop(id);if(!s)return'';
