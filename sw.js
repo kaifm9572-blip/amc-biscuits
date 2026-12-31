@@ -1,3 +1,3 @@
 self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open('amc46').then(c=>c.addAll(['.','index.html','logo-c.png','icon-192.png','apple-touch-icon.png','manifest.json'])))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!='amc46').map(k=>caches.delete(k))))))});
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open('amc47').then(c=>c.addAll(['.','index.html','logo-c.png','icon-192.png','apple-touch-icon.png','manifest.json'])))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!='amc47').map(k=>caches.delete(k))))))});
