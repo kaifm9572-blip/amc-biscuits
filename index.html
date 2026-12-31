@@ -32,7 +32,7 @@ main{padding:18px 16px 8px;max-width:640px;margin:auto}
 .ic svg{width:18px;height:18px}
 .mut{color:var(--mut)} .red{color:var(--red);font-weight:800}
 button{font:inherit;border:0;border-radius:20px;padding:16px;font-weight:800;cursor:pointer}
-button{touch-action:manipulation}button:active{transform:none}
+*{-webkit-tap-highlight-color:transparent}html,body{touch-action:manipulation}button{touch-action:manipulation}button:active{transform:none}
 .btn{background:linear-gradient(160deg,#25b863,#159a4c);color:#fff;width:100%;box-shadow:0 8px 18px rgba(21,154,76,.28);font-size:17px}
 .btn2{background:linear-gradient(160deg,#12663e,var(--deep2));color:#fff;width:100%;box-shadow:0 8px 18px rgba(8,61,36,.25);font-size:17px}
 .bigbtn{min-height:86px;font-size:22px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
@@ -174,7 +174,7 @@ window.saveBill=total=>{if(bill.shopId===null)return alert('Shop select cheyyu')
  db.sales.push({id:Date.now(),shopId:bill.shopId||null,date:$('#billdate').value||today(),total,paid:+$('#paid').value||0,items});
  bill={shopId:null,items:{}};save();go('home')};
 window.setPrice=(id,v)=>{db.products.find(p=>p.id==id).price=+v||0;save()};
-window.stockStep=(id,d,who)=>{let p=db.products.find(x=>x.id==id);if(!p)return;splitStock(p);if(who=='Rahamath')p.stockRahamath=Math.max(0,p.stockRahamath+d);else p.stockBava=Math.max(0,p.stockBava+d);splitStock(p);save();let el=document.getElementById('stocknum'+id+(who||'Bava'));if(el)el.textContent=who=='Rahamath'?p.stockRahamath:p.stockBava};window.loadStock=(id,who)=>{let p=db.products.find(p=>p.id==id);splitStock(p);let v=+document.getElementById('load'+id+(who||'Bava')).value||0;if(who=='Rahamath')p.stockRahamath+=v;else p.stockBava+=v;splitStock(p);save();render()};
+window.stockStep=(id,d,who)=>{let p=db.products.find(x=>x.id==id);if(!p)return;splitStock(p);if(who=='Rahamath')p.stockRahamath=Math.max(0,p.stockRahamath+d);else p.stockBava=Math.max(0,p.stockBava+d);splitStock(p);clearTimeout(window._stT);window._stT=setTimeout(save,600);let el=document.getElementById('stocknum'+id+(who||'Bava'));if(el)el.textContent=who=='Rahamath'?p.stockRahamath:p.stockBava};window.loadStock=(id,who)=>{let p=db.products.find(p=>p.id==id);splitStock(p);let v=+document.getElementById('load'+id+(who||'Bava')).value||0;if(who=='Rahamath')p.stockRahamath+=v;else p.stockBava+=v;splitStock(p);save();render()};
 window.exportData=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='amc-backup.json';a.click()};
 window.importData=input=>{let f=input.files[0];if(!f)return;f.text().then(t=>{db=JSON.parse(t);save();render()})};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
