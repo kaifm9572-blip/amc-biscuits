@@ -68,7 +68,7 @@ h3{margin:16px 0 8px;font-size:17px}
 .amt{font-size:18px;font-weight:900;color:var(--grn);white-space:nowrap}
 @media(prefers-color-scheme:dark){.amt{color:#5fd68f}}
 body.compact main{padding:8px 8px 130px}body.compact .card{padding:9px;border-radius:15px;margin-bottom:7px}body.compact input,body.compact select{height:41px;border-radius:12px;font-size:16px}body.compact .search{height:43px;margin-bottom:7px}body.compact .shoprow{padding:8px 9px;border-radius:13px;margin-bottom:6px}body.compact button{padding:13px}body.compact .row{padding:10px 2px}body.compact label{margin:11px 0 6px}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}body.compact nav{padding:8px 6px;border-radius:26px}body.compact nav button{padding:8px 2px;font-size:12px}html,body{overscroll-behavior:none}nav{transform:translateZ(0);will-change:transform}body.kb-open nav{display:none}</style></head><body>
-<header><div class="hrow"><img src="logo-c.png" alt="AMC logo"><div><h1>AMC</h1><div class="pg" id="pgname">Home</div></div><div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px"><div class="datepill" id="datepill" style="margin-left:0"></div><button onclick="location.reload(true)" aria-label="Refresh" style="background:rgba(255,255,255,.13);border:1.5px solid rgba(255,255,255,.28);color:#f7f4e9;border-radius:999px;width:42px;height:42px;font-size:20px;flex:none;display:grid;place-items:center;padding:0;line-height:1">↻</button></div></div></header>
+<header><div class="hrow"><img src="logo-c.png" alt="AMC logo"><div><h1>AMC</h1><div class="pg" id="pgname">Home</div></div><div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px"><div id="netpill" title="Net Revenue" class="datepill" style="margin-left:0;display:flex;align-items:center;gap:7px;justify-content:center;min-width:132px"></div><div style="display:flex;gap:8px;align-items:center"><div class="datepill" id="datepill" style="margin-left:0"></div><button onclick="location.reload(true)" aria-label="Refresh" style="background:rgba(255,255,255,.13);border:1.5px solid rgba(255,255,255,.28);color:#f7f4e9;border-radius:999px;width:42px;height:42px;font-size:20px;flex:none;display:grid;place-items:center;padding:0;line-height:1">↻</button></div></div></div></header>
 <main id="app"></main>
 <nav id="nav"></nav>
 <script>
@@ -102,7 +102,7 @@ const PAGES={home:'Home',credits:'Credits',shops:'Shops',stock:'Truck Stock',bil
 function nav(){let t=[['home','Home'],['credits','Credits'],['shops','Shops'],['stock','Stock'],['bills','Bills']];
 $('#nav').innerHTML=t.map(x=>`<button class="${page==x[0]?'on':''}" onclick="go('${x[0]}')">${I[x[0]]}${x[1]}</button>`).join('');
 $('#pgname').textContent=selShop?(shop(selShop)?.name||'Shop'):(PAGES[page]||'Home');
-$('#datepill').textContent=fmtDate()}
+$('#datepill').textContent=fmtDate();let _np=document.getElementById('netpill');if(_np)_np.innerHTML='<span style="width:20px;height:20px;display:inline-grid">'+I.wallet+'</span>'+money(db.sales.filter(s=>!s.old).reduce((a,s)=>a+s.total,0)-(db.purchases||[]).reduce((a,x)=>a+(x.qty||0)*(x.price||0),0))}
 function go(p){page=p;selShop=null;if(p=='bill')bill.pay='Cash';render();window.scrollTo(0,0)}
 function shopRows(list){return list.length?list.map(s=>`<div class="shoprow" onclick="selShop=${s.id};render()"><div style="display:flex;gap:12px;align-items:center;min-width:0"><div class="avatar">${esc((s.name[0]||'?').toUpperCase())}</div><div><b style="font-size:17px">${esc(s.name)}</b><div class="mut">${esc(s.place||'')}</div></div></div><span style="display:flex;gap:8px;align-items:center"><span class="red" style="font-size:18px">${money(s.bal??balance(s.id))}</span></span></div>`).join(''):'<p class="mut" style="padding:4px 2px">No creditors</p>'}
 function detail(id){let s=shop(id);if(!s)return'';
@@ -117,7 +117,7 @@ const lastPurPrice=(name,pid)=>{let x=(db.purchases||[]).slice().reverse().find(
  if(selShop){$('#app').innerHTML=detail(selShop);nav();return}
  if(page=='home'){let ts=db.sales.filter(s=>s.date==today()&&!s.old).reduce((a,s)=>a+s.total,0);
   let coll=db.sales.filter(s=>s.date==today()&&!s.old).reduce((a,s)=>a+(s.paid||0),0)+db.payments.filter(p=>p.date==today()).reduce((a,p)=>a+p.amount,0);
-  let cr=creditors(),bal=cr.reduce((a,s)=>a+s.bal,0),stock=db.products.reduce((a,p)=>a+p.stock,0);
+  let cr=creditors(),bal=cr.reduce((a,s)=>a+s.bal,0),stock=db.products.reduce((a,p)=>a+p.stock,0),netRev=db.sales.filter(s=>!s.old).reduce((a,s)=>a+s.total,0)-(db.purchases||[]).reduce((a,x)=>a+(x.qty||0)*(x.price||0),0);
   h=`<div class="grid2">
   <div class="card stat sale"><div class="lab"><span class="ic">${I.cash}</span>Today's Sale</div><b>${money(ts)}</b><div class="sub">Collected ${money(coll)}</div></div>
   <div class="card stat bal"><div class="lab"><span class="ic">${I.wallet}</span>Balance to Collect</div><b class="red">${money(bal)}</b><div class="sub">${cr.length} shop${cr.length==1?'':'s'} to collect</div></div></div>
