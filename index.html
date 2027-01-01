@@ -118,7 +118,7 @@ const lastPurPrice=(name,pid)=>{let x=(db.purchases||[]).slice().reverse().find(
  if(page=='home'){let ts=db.sales.filter(s=>s.date==today()&&!s.old).reduce((a,s)=>a+s.total,0);
   let coll=db.sales.filter(s=>s.date==today()&&!s.old).reduce((a,s)=>a+(s.paid||0),0)+db.payments.filter(p=>p.date==today()).reduce((a,p)=>a+p.amount,0);
   let cr=creditors(),bal=cr.reduce((a,s)=>a+s.bal,0),stock=db.products.reduce((a,p)=>a+p.stock,0),netRev=mixedProfit();
-  h=`<div class="grid2">
+  h=`<div class="grid2" style="align-items:start">
   <div class="card stat sale" style="transition:transform .25s;position:relative" onclick="let b=document.getElementById('paybreak');let o=b.style.display=='none';b.style.display=o?'block':'none';this.style.transform=o?'scale(1.12)':'scale(1)';this.style.zIndex=o?'5':'1'"><div class="lab"><span class="ic">${I.cash}</span>Today's Sale</div><b>${money(ts)}</b><div class="sub">Collected ${money(coll)}</div><div id="paybreak" style="display:none;margin-top:8px;font-size:15px;font-weight:800;line-height:1.7">Cash ${money(db.sales.filter(s=>s.date==today()&&!s.old&&(s.payMethod=='Cash'||s.payMethod=='Cash sale')).reduce((a,s)=>a+(s.paid||0),0))}<br>GPay ${money(db.sales.filter(s=>s.date==today()&&!s.old&&s.payMethod=='GPay').reduce((a,s)=>a+(s.paid||0),0))}</div></div>
   <div class="card stat bal"><div class="lab"><span class="ic">${I.wallet}</span>Balance to Collect</div><b class="red">${money(bal)}</b><div class="sub">${cr.length} shop${cr.length==1?'':'s'} to collect</div></div></div>
   <div class="grid2" style="margin-top:12px"><button class="btn bigbtn" onclick="go('bill')">Billing</button><button class="btn2 bigbtn" onclick="go('stock')">Stock<small>${stock} items</small></button></div>
