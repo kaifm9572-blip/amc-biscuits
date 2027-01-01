@@ -145,8 +145,8 @@ const lastPurPrice=(name,pid)=>{let l=(db.purchases||[]).slice().reverse();let x
   <div class="grid2" style="margin-top:10px"><button class="btn2" onclick="bill.pay='Cash';render()" style="background:${(bill.pay||'Cash')=='Cash'?'#14663f':'#1d2922'};color:${(bill.pay||'Cash')=='Cash'?'#000':'#fff'};font-weight:900;font-size:17px">${(bill.pay||'Cash')=='Cash'?'✓ ':''}Cash</button><button class="btn2" onclick="bill.pay='GPay';render()" style="background:${bill.pay=='GPay'?'#14663f':'#1d2922'};color:${bill.pay=='GPay'?'#000':'#fff'};font-weight:900;font-size:17px">${bill.pay=='GPay'?'✓ ':''}GPay</button></div><button class="btn2" onclick="bill.pay='Credit';render()" style="margin-top:8px;background:${bill.pay=='Credit'?'#E11D48':'#881337'};color:#fff;font-weight:900;font-size:17px">${bill.pay=='Credit'?'✓ ':''}Credit</button>
   <label>Date</label><input id="billdate" type="date" value="${today()}">
   ${db.products.map(p=>`<div class="row"><div><b style="font-size:16.5px">${p.name}</b><div class="mut">${money(p.price)} · Stock ${p.stock}</div></div>
-  <div class="qty"><button onclick="qty(${p.id},-1)">−</button><b>${bill.items[p.id]||0}</b><button onclick="qty(${p.id},1)">+</button></div></div>`).join('')}
-  <div class="row" style="border:0"><span class="mut" style="font-weight:700">Total</span><b style="font-size:24px">${money(total)}</b></div>
+  <input type="number" inputmode="numeric" placeholder="Qty" value="${bill.items[p.id]||''}" oninput="setQty(${p.id},this)" style="width:88px;text-align:center;font-weight:900"></div>`).join('')}
+  <div class="row" style="border:0"><span class="mut" style="font-weight:700">Total</span><b id="billtotal" style="font-size:24px">${money(total)}</b></div>
   <label>Paid (₹)</label><input id="paid" type="number" inputmode="numeric"><br><br>
   <button class="btn" onclick="saveBill(${total})">Save Bill</button></div>`}
  $('#app').innerHTML=h;nav()}
@@ -200,8 +200,8 @@ window.addShop=()=>{let n=$('#sname').value.trim();if(!n)return say('Shop name v
 window.addOld=()=>{if(!window._oldShop)return say('Shop select cheyyu');let amt=+$('#oldamt').value;if(!amt)return say('Amount venam');
  let bal=$('#oldbal').value?+$('#oldbal').value:amt;
  db.sales.push({id:Date.now(),shopId:_oldShop,date:$('#olddate').value||today(),total:amt,paid:amt-bal,old:true,note:$('#oldnote').value,items:[]});save();render()};
-window.qty=(id,d)=>{let pr=db.products.find(x=>x.id==id);let max=pr?pr.stock||0:0;let cur=bill.items[id]||0;if(d>0&&cur>=max){showWarn();return}bill.items[id]=Math.min(max,Math.max(0,cur+d));render()};
-window.saveBill=total=>{if(!bill.shopId)return say('Shop select cheyyu');if(!total)return say('Items add cheyyu');
+window.setQty=(id,el)=>{let pr=db.products.find(x=>x.id==id);let max=pr?pr.stock||0:0;let v=Math.max(0,Math.floor(+el.value||0));if(v>max){showWarn();v=max;el.value=v||''}bill.items[id]=v;let t=db.products.reduce((a,p)=>a+(bill.items[p.id]||0)*p.price,0);let te=document.getElementById('billtotal');if(te)te.textContent=money(t)};window.qty=(id,d)=>{let pr=db.products.find(x=>x.id==id);let max=pr?pr.stock||0:0;let cur=bill.items[id]||0;if(d>0&&cur>=max){showWarn();return}bill.items[id]=Math.min(max,Math.max(0,cur+d));render()};
+window.saveBill=total=>{total=db.products.reduce((a,p)=>a+(bill.items[p.id]||0)*p.price,0);if(!bill.shopId)return say('Shop select cheyyu');if(!total)return say('Items add cheyyu');
  let items=db.products.filter(p=>bill.items[p.id]).map(p=>({id:p.id,name:p.name,qty:bill.items[p.id],price:p.price}));
  items.forEach(i=>{let p=splitStock(db.products.find(p=>p.id==i.id));let d=i.qty;let take=Math.min(p.stockBava,d);p.stockBava-=take;d-=take;p.stockRahamath-=d;splitStock(p)});
  db.sales.push({id:Date.now(),shopId:bill.shopId||null,date:$('#billdate').value||today(),total,paid:+$('#paid').value||0,items,payMethod:bill.pay||'Cash'});
