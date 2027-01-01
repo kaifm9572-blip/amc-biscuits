@@ -83,7 +83,7 @@ const SYNC_URL='https://script.google.com/macros/s/AKfycbxiC_rJe9j7mFMjomHJ4O_Pj
 const SYNC_TOKEN='ac3a2afffc505d95101261e973f9714e';
 let syncTimer=null;
 function pushSync(){clearTimeout(syncTimer);syncTimer=setTimeout(()=>{fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:SYNC_TOKEN,data:db})}).catch(()=>{})},800)}
-window.showSaved=()=>{let t=document.getElementById('toast');if(!t)return;t.classList.add('show');clearTimeout(window._toastT);window._toastT=setTimeout(()=>t.classList.remove('show'),2000)};const save=()=>{db.updatedAt=Date.now();localStorage.setItem('amc_v1',JSON.stringify(db));pushSync();showSaved()};
+window.showSaved=()=>{let t=document.getElementById('toast');if(!t)return;t.classList.add('show');clearTimeout(window._toastT);window._toastT=setTimeout(()=>t.classList.remove('show'),1000)};const save=()=>{db.updatedAt=Date.now();localStorage.setItem('amc_v1',JSON.stringify(db));pushSync();showSaved()};
 const zeroStockOnce=()=>{if(db.stockZero20261231)return;db.products.forEach(p=>{p.stock=0;p.stockBava=0;p.stockRahamath=0});db.stockZero20261231=true;save()};async function pullSync(){try{const r=await fetch(SYNC_URL+'?token='+SYNC_TOKEN);const remote=await r.json();if(remote&&remote.products&&(remote.updatedAt||0)>(db.updatedAt||0)){db=remote;zeroStockOnce();localStorage.setItem('amc_v1',JSON.stringify(db));render()}else{zeroStockOnce();if(db.shops.length||db.sales.length)pushSync()}}catch(e){zeroStockOnce()}}
 zeroStockOnce();pullSync();
 const shop=id=>db.shops.find(s=>s.id==id);
