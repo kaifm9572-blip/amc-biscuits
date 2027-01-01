@@ -1,1 +1,1 @@
-{"name":"AMC Biscuits","short_name":"AMC","start_url":".","display":"standalone","background_color":"#f7f4e9","theme_color":"#14532d","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{"name": "AMC Ayzak Sweets", "short_name": "AMC Ayzak", "start_url": ".", "display": "standalone", "background_color": "#f7f4e9", "theme_color": "#14532d", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
