@@ -171,7 +171,7 @@ window.addShop=()=>{let n=$('#sname').value.trim();if(!n)return alert('Shop name
 window.addOld=()=>{if(!window._oldShop)return alert('Shop select cheyyu');let amt=+$('#oldamt').value;if(!amt)return alert('Amount venam');
  let bal=$('#oldbal').value?+$('#oldbal').value:amt;
  db.sales.push({id:Date.now(),shopId:_oldShop,date:$('#olddate').value||today(),total:amt,paid:amt-bal,old:true,note:$('#oldnote').value,items:[]});save();render()};
-window.qty=(id,d)=>{bill.items[id]=Math.max(0,(bill.items[id]||0)+d);render()};
+window.qty=(id,d)=>{let pr=db.products.find(x=>x.id==id);let max=pr?pr.stock||0:0;bill.items[id]=Math.min(max,Math.max(0,(bill.items[id]||0)+d));render()};
 window.saveBill=total=>{if(!bill.shopId)return alert('Shop select cheyyu');if(!total)return alert('Items add cheyyu');
  let items=db.products.filter(p=>bill.items[p.id]).map(p=>({id:p.id,name:p.name,qty:bill.items[p.id],price:p.price}));
  items.forEach(i=>{let p=splitStock(db.products.find(p=>p.id==i.id));let d=i.qty;let take=Math.min(p.stockBava,d);p.stockBava-=take;d-=take;p.stockRahamath-=d;splitStock(p)});
