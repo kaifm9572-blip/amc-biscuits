@@ -196,7 +196,7 @@ window.delShop=id=>{let sh=db.shops.find(x=>x.id==id);askDel('Delete '+sh.name+'
 window.filterStock=q=>{window._stockQ=q;let l=window._fzList(db.products,q,p=>p.name);let el=document.getElementById('plistWho');if(el)el.innerHTML=productCards(l,window._purName||'Bava')};
 window.filterBills=q=>{$('#blist').innerHTML=billRows(window._fzList(db.sales.slice().reverse(),q,b=>(shop(b.shopId)?.name||'Cash')+' '+(b.date||'')))};
 window.addShop=()=>{let n=$('#sname').value.trim();if(!n)return say('Shop name venam');if(db.shops.some(x=>x.name.trim().toLowerCase()===n.toLowerCase()))return say('Already exist');
- db.shops.push({id:Date.now(),name:n,place:$('#splace').value.trim(),phone:$('#sphone').value.trim()});save();render()};
+ let ph=$('#sphone').value.trim();db.shops.push({id:Date.now(),name:n,place:$('#splace').value.trim(),phone:ph});save();render();let dg=ph.replace(/\D/g,'');if(dg.length==12&&dg.startsWith('91'))dg=dg.slice(2);if(dg.length!=10)say('Phone number 10 digit venam')};
 window.addOld=()=>{if(!window._oldShop)return say('Shop select cheyyu');let amt=+$('#oldamt').value;if(!amt)return say('Amount venam');
  let bal=$('#oldbal').value?+$('#oldbal').value:amt;
  db.sales.push({id:Date.now(),shopId:_oldShop,date:$('#olddate').value||today(),total:amt,paid:amt-bal,old:true,note:$('#oldnote').value,items:[]});save();render()};
