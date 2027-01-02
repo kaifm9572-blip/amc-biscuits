@@ -32,7 +32,6 @@ jobs:
           # compileSdk 36 (file_picker/lifecycle AAR metadata requires 36+)
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' /tmp/amc_app/android/app/build.gradle.kts || true
           sed -i 's/compileSdk flutter.compileSdkVersion/compileSdk 36/' /tmp/amc_app/android/app/build.gradle || true
-          printf '%s\n' '' 'subprojects {' '    afterEvaluate {' '        extensions.findByName("android")?.let { ext ->' '            try { ext.javaClass.getMethod("setCompileSdk", Integer::class.java).invoke(ext, 36) } catch (e: Exception) {}' '        }' '    }' '}' >> /tmp/amc_app/android/build.gradle.kts
           sed -i 's/android:label="[^"]*"/android:label="AMC Ayzak Sweets"/' /tmp/amc_app/android/app/src/main/AndroidManifest.xml
           grep -q 'android.permission.INTERNET' /tmp/amc_app/android/app/src/main/AndroidManifest.xml || \
             sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' /tmp/amc_app/android/app/src/main/AndroidManifest.xml
