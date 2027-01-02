@@ -1944,7 +1944,7 @@ class _HomeShellState extends State<HomeShell> {
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Column(children: [
+              SizedBox(width: 50, child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
                 Image.asset('assets/logo-c.png', width: 50, height: 52),
                 const SizedBox(height: 8),
                 Visibility(
@@ -1954,16 +1954,20 @@ class _HomeShellState extends State<HomeShell> {
                   maintainState: true,
                   child: IconButton(
                     onPressed: backPage,
-                    icon: const Icon(Icons.chevron_left, color: cream),
+                    icon: const Icon(Icons.chevron_left, color: cream, size: 24),
                     style: IconButton.styleFrom(
                       backgroundColor: Colors.white.withOpacity(0.13),
                       side: BorderSide(color: Colors.white.withOpacity(0.28), width: 1.5),
                       fixedSize: const Size(42, 42),
+                      minimumSize: const Size(42, 42),
+                      maximumSize: const Size(42, 42),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      alignment: Alignment.center,
                       padding: EdgeInsets.zero,
                     ),
                   ),
                 ),
-              ]),
+              ])),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
