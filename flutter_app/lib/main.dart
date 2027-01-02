@@ -2079,38 +2079,55 @@ class _HomeShellState extends State<HomeShell> {
                   const Text('v1.3', style: TextStyle(color: Color(0xFFA9CBB2), fontSize: 13, fontWeight: FontWeight.w700)),
                 ]),
               ),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-                  decoration: BoxDecoration(color: grn, borderRadius: BorderRadius.circular(14)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.account_balance_wallet_outlined, color: Colors.white, size: 19),
-                    const SizedBox(width: 6),
-                    Text(money(mixedProfit()), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
-                  ]),
-                ),
-                const SizedBox(height: 8),
-                Row(mainAxisSize: MainAxisSize.min, children: [
+              SizedBox(
+                width: 148,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.13),
                       border: Border.all(color: Colors.white.withOpacity(0.28), width: 1.5),
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Text(fmtDate(), style: const TextStyle(color: cream, fontWeight: FontWeight.w700, fontSize: 14)),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      const Icon(Icons.account_balance_wallet_outlined, color: cream, size: 20),
+                      const SizedBox(width: 7),
+                      Text(money(mixedProfit()), style: const TextStyle(color: cream, fontWeight: FontWeight.w700, fontSize: 14.5)),
+                    ]),
                   ),
-                  const SizedBox(width: 4),
-                  IconButton(
-                    onPressed: () async {
-                      await pullSync();
-                      if (mounted) setState(() {});
-                    },
-                    icon: const Icon(Icons.refresh, color: cream),
-                    style: IconButton.styleFrom(backgroundColor: Colors.white.withOpacity(0.13)),
-                  ),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.13),
+                          border: Border.all(color: Colors.white.withOpacity(0.28), width: 1.5),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(fmtDate(), textAlign: TextAlign.center, style: const TextStyle(color: cream, fontWeight: FontWeight.w700, fontSize: 14.5)),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      onPressed: () async {
+                        await pullSync();
+                        if (mounted) setState(() {});
+                      },
+                      icon: const Icon(Icons.refresh, color: cream, size: 20),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white.withOpacity(0.13),
+                        side: BorderSide(color: Colors.white.withOpacity(0.28), width: 1.5),
+                        fixedSize: const Size(42, 42),
+                        minimumSize: const Size(42, 42),
+                        maximumSize: const Size(42, 42),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ]),
                 ]),
-              ]),
+              ),
             ]),
           ),
           Expanded(child: body),
