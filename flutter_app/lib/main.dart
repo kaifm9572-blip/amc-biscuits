@@ -790,7 +790,9 @@ class _HomeShellState extends State<HomeShell> {
     final cr = creditors();
     final bal = cr.fold<num>(0, (a, s) => a + nval(s['bal']));
     final stock = products.fold<num>(0, (a, p) => a + nval(p['stock']));
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 24), children: [
+    return LayoutBuilder(builder: (context, cons) => ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 24), children: [
+      Stack(clipBehavior: Clip.none, children: [
+        Column(children: [
       SizedBox(
         height: 160,
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -802,7 +804,8 @@ class _HomeShellState extends State<HomeShell> {
                 height: 160,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF0E5A35), deep2], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                  color: saleOpen ? const Color(0xFF0D5533) : null,
+                  gradient: saleOpen ? null : const LinearGradient(colors: [Color(0xFF0E5A35), deep2], begin: Alignment.topLeft, end: Alignment.bottomRight),
                   borderRadius: saleOpen ? const BorderRadius.vertical(top: Radius.circular(24)) : BorderRadius.circular(24),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -817,24 +820,6 @@ class _HomeShellState extends State<HomeShell> {
                   Text('Collected ${money(coll)}', style: const TextStyle(color: Color(0xFFBCDCC4), fontWeight: FontWeight.w600)),
                 ]),
               ),
-              if (saleOpen)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 142,
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF0D5533),
-                      borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-                      boxShadow: [BoxShadow(color: Color(0x59000000), blurRadius: 30, offset: Offset(0, 18))],
-                    ),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Cash ${money(cash)}', style: const TextStyle(color: cream, fontWeight: FontWeight.w800, fontSize: 15, height: 1.7)),
-                      Text('GPay ${money(gpay)}', style: const TextStyle(color: cream, fontWeight: FontWeight.w800, fontSize: 15, height: 1.7)),
-                    ]),
-                  ),
-                ),
             ]),
           ),
         ),
@@ -902,7 +887,27 @@ class _HomeShellState extends State<HomeShell> {
       ),
       if (cr.isEmpty) const Text('No creditors', style: TextStyle(color: mut)),
       ...cr.map((s) => shopRow(s, tappable: false)),
-    ]);
+        ]),
+        if (saleOpen)
+          Positioned(
+            left: 0,
+            top: 142,
+            width: (cons.maxWidth - 44) / 2,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              decoration: const BoxDecoration(
+                color: Color(0xFF0D5533),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+                boxShadow: [BoxShadow(color: Color(0x59000000), blurRadius: 30, offset: Offset(0, 18))],
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Cash ${money(cash)}', style: const TextStyle(color: cream, fontWeight: FontWeight.w800, fontSize: 15, height: 1.7)),
+                Text('GPay ${money(gpay)}', style: const TextStyle(color: cream, fontWeight: FontWeight.w800, fontSize: 15, height: 1.7)),
+              ]),
+            ),
+          ),
+      ]),
+    ]));
   }
 
   // ---------- Billing ----------
