@@ -546,7 +546,7 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
-  void askDel(String msg, VoidCallback fn) {
+  void askDel(String msg, VoidCallback fn, {String yes = 'Delete'}) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -564,7 +564,7 @@ class _HomeShellState extends State<HomeShell> {
                 fn();
               },
               style: TextButton.styleFrom(backgroundColor: Colors.white),
-              child: const Text('Delete', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800))),
+              child: Text(yes, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800))),
         ],
       ),
     );
@@ -1940,14 +1940,18 @@ class _HomeShellState extends State<HomeShell> {
           }
         }, dark: true),
       ])),
-      btn('Delete Bills', () {
-        askDel('Ella sale bills-um delete cheyyamo?', () async {
+      btn('Reset App', () {
+        askDel('Reset App? Data ellam povum — shops, bills, stock, credits.', () async {
           await snap();
-          db['sales'] = [];
-          setState(() {});
+          setState(() {
+            db = defaultDb();
+            seed();
+            selShop = null;
+            billing = false;
+          });
           save();
           showUndo();
-        });
+        }, yes: 'Reset');
       }, color: const Color(0xFF881337)),
     ]);
   }
@@ -2017,6 +2021,7 @@ class _HomeShellState extends State<HomeShell> {
                   const Text('AMC', style: TextStyle(color: cream, fontSize: 36, fontWeight: FontWeight.w900, height: 1)),
                   const Text('Ayzak Sweets', style: TextStyle(color: cream, fontSize: 19, fontWeight: FontWeight.w800)),
                   Text(title, style: const TextStyle(color: Color(0xFFCFE6D4), fontSize: 17, fontWeight: FontWeight.w600)),
+                  const Text('v1.0', style: TextStyle(color: Color(0xFFA9CBB2), fontSize: 13, fontWeight: FontWeight.w700)),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
