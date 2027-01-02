@@ -240,8 +240,8 @@ function pinDots(){document.querySelectorAll('#pindots i').forEach((d,i)=>d.clas
 function pinFail(msg){const e=document.getElementById('pinerr');e.textContent=msg;const d=document.getElementById('pindots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');_pinBuf='';pinDots()}
 function pinUnlock(){document.getElementById('pinlock').style.display='none';_pinBuf=''}
 window.pinKey=k=>{if(k=='⌫'){_pinBuf=_pinBuf.slice(0,-1);pinDots();return}if(_pinBuf.length>=4)return;_pinBuf+=k;pinDots();if(_pinBuf.length<4)return;
- if(pinHash(_pinBuf)===PIN_HASH)pinUnlock();else pinFail('Wrong PIN')};
-pinShow();
+ if(pinHash(_pinBuf)===PIN_HASH){localStorage.setItem('amc_pin_until',Date.now()+7*24*60*60*1000);pinUnlock()}else pinFail('Wrong PIN')};
+if(+localStorage.getItem('amc_pin_until')>Date.now())pinUnlock();else pinShow();
 
 render();
 document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))document.body.classList.add('kb-open')});document.addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))document.body.classList.remove('kb-open')},150));document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input')){e.target.dataset._ft=Date.now();e.target.dataset._kb='1'}});

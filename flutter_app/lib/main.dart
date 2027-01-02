@@ -255,6 +255,7 @@ class _HomeShellState extends State<HomeShell> {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('amc_v1');
     db = raw != null ? (jsonDecode(raw) as Map<String, dynamic>) : defaultDb();
+    if ((prefs.getInt('amc_pin_until') ?? 0) > DateTime.now().millisecondsSinceEpoch) pinMode = '';
     seed();
     if (mounted) setState(() => loaded = true);
     await pullSync();
@@ -357,6 +358,8 @@ class _HomeShellState extends State<HomeShell> {
     if (pinBuf.length < 4) return;
     final pin = pinBuf;
     if (pinHash(pin) == '1bbb3905-609b3be7') {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('amc_pin_until', DateTime.now().millisecondsSinceEpoch + 7 * 24 * 60 * 60 * 1000);
       setState(() { pinMode = ''; pinBuf = ''; pinFirst = ''; pinErr = ''; });
     } else {
       pinFail('Wrong PIN');
