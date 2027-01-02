@@ -153,9 +153,23 @@ class _HomeShellState extends State<HomeShell> {
     setState(() => applyKey(k));
   }
 
+  bool kbFirst() {
+    final kbOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+    if (!kbOpen) return false;
+    FocusManager.instance.primaryFocus?.unfocus();
+    SystemChannels.textInput.invokeMethod('TextInput.hide');
+    setState(() {
+      billPickOpen = false;
+      oldPickOpen = false;
+      purListOpen = false;
+    });
+    return true;
+  }
+
   void backPage() {
-    final p = hist.isNotEmpty ? hist.removeLast() : 'home';
-    setState(() => applyKey(p));
+    if (kbFirst()) return;
+    hist.clear();
+    setState(() => applyKey('home'));
   }
   dynamic selShop;
   bool selFromCredits = false;
@@ -1193,7 +1207,7 @@ class _HomeShellState extends State<HomeShell> {
         Align(
           alignment: Alignment.centerLeft,
           child: ElevatedButton(
-            onPressed: () => setState(() => selShop = null),
+            onPressed: () { if (kbFirst()) return; setState(() => selShop = null); },
             style: ElevatedButton.styleFrom(
                 backgroundColor: chip,
                 foregroundColor: grn,
@@ -1933,7 +1947,14 @@ class _HomeShellState extends State<HomeShell> {
     } else {
       body = [homePage(), creditsPage(), shopsPage(), stockPage(), billsPage()][page];
     }
-    return Scaffold(
+    final kbOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+    return PopScope(
+      canPop: !kbOpen && selShop == null && curKey() == 'home',
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        backPage();
+      },
+      child: Scaffold(
       body: Stack(children: [
         Column(children: [
           Container(
@@ -2060,6 +2081,7 @@ class _HomeShellState extends State<HomeShell> {
             NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long, color: Colors.white), label: 'Bills'),
           ],
         ),
+      ),
       ),
     );
   }
