@@ -908,7 +908,7 @@ class _HomeShellState extends State<HomeShell> {
         if (saleOpen)
           Positioned(
             left: 0,
-            top: 142,
+            top: 149.5,
             width: (cons.maxWidth - 44) / 2,
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
@@ -2070,7 +2070,7 @@ class _HomeShellState extends State<HomeShell> {
                   const Text('AMC', style: TextStyle(color: cream, fontSize: 36, fontWeight: FontWeight.w900, height: 1)),
                   const Text('Ayzak Sweets', style: TextStyle(color: cream, fontSize: 19, fontWeight: FontWeight.w800)),
                   Text(title, style: const TextStyle(color: Color(0xFFCFE6D4), fontSize: 17, fontWeight: FontWeight.w600)),
-                  const Text('v1.1', style: TextStyle(color: Color(0xFFA9CBB2), fontSize: 13, fontWeight: FontWeight.w700)),
+                  const Text('v1.2', style: TextStyle(color: Color(0xFFA9CBB2), fontSize: 13, fontWeight: FontWeight.w700)),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
