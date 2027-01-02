@@ -15,6 +15,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config.dart';
+import 'rupee_font.dart';
 
 const bg = Color(0xFFF6F2E4);
 const cardC = Color(0xFFFFFDF6);
@@ -1717,7 +1718,12 @@ class _HomeShellState extends State<HomeShell> {
       final bytes = await rootBundle.load('assets/logo-c.png');
       logo = pw.MemoryImage(bytes.buffer.asUint8List());
     } catch (_) {}
-    final doc = pw.Document();
+    pw.Font? fnt, fntB;
+    try {
+      fnt = pw.Font.ttf(ByteData.sublistView(base64Decode(rupeeFont)));
+      fntB = pw.Font.ttf(ByteData.sublistView(base64Decode(rupeeFontBold)));
+    } catch (_) {}
+    final doc = pw.Document(theme: (fnt != null && fntB != null) ? pw.ThemeData.withFont(base: fnt, bold: fntB) : null);
     pw.Widget cell(String t, {bool bold = false, bool right = false, bool white = false}) => pw.Padding(
           padding: const pw.EdgeInsets.all(8),
           child: pw.Text(t,
@@ -2070,7 +2076,7 @@ class _HomeShellState extends State<HomeShell> {
                   const Text('AMC', style: TextStyle(color: cream, fontSize: 36, fontWeight: FontWeight.w900, height: 1)),
                   const Text('Ayzak Sweets', style: TextStyle(color: cream, fontSize: 19, fontWeight: FontWeight.w800)),
                   Text(title, style: const TextStyle(color: Color(0xFFCFE6D4), fontSize: 17, fontWeight: FontWeight.w600)),
-                  const Text('v1.2', style: TextStyle(color: Color(0xFFA9CBB2), fontSize: 13, fontWeight: FontWeight.w700)),
+                  const Text('v1.3', style: TextStyle(color: Color(0xFFA9CBB2), fontSize: 13, fontWeight: FontWeight.w700)),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
