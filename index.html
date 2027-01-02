@@ -244,6 +244,8 @@ window.pinKey=k=>{if(k=='⌫'){_pinBuf=_pinBuf.slice(0,-1);pinDots();return}if(_
 if(+localStorage.getItem('amc_pin_until')>Date.now())pinUnlock();else pinShow();
 
 render();
-document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))document.body.classList.add('kb-open')});document.addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))document.body.classList.remove('kb-open')},150));document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input')){e.target.dataset._ft=Date.now();e.target.dataset._kb='1'}});
-document.addEventListener('click',e=>{let t=e.target;if(t.matches&&t.matches('input')&&t.type!='date'){if(t.dataset._kb=='1'&&Date.now()-(+t.dataset._ft||0)>400){t.dataset._kb='0';t.blur();['billpick','oldpick','puritemlist'].forEach(id=>{let b=document.getElementById(id);if(b){if(id=='puritemlist')b.style.display='none';else b.innerHTML=''}})}else{t.dataset._kb='1'}}});
+document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))document.body.classList.add('kb-open')});document.addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))document.body.classList.remove('kb-open')},150));let _kbTap=null;const _kbIn=t=>t&&t.matches&&t.matches('input')&&t.type!='date'&&t.type!='file';
+document.addEventListener(window.PointerEvent?'pointerdown':'touchstart',e=>{let t=e.target;_kbTap=_kbIn(t)?{t:t,was:document.activeElement===t&&t.dataset._kb=='1',at:Date.now()}:null},true);
+document.addEventListener('focusin',e=>{if(_kbIn(e.target))e.target.dataset._kb='1'});
+document.addEventListener('click',e=>{let t=e.target;if(_kbIn(t)){if(_kbTap&&_kbTap.t===t&&_kbTap.was&&Date.now()-_kbTap.at<1000){t.dataset._kb='0';t.blur();['billpick','oldpick','puritemlist'].forEach(id=>{let b=document.getElementById(id);if(b){if(id=='puritemlist')b.style.display='none';else b.innerHTML=''}})}else{t.dataset._kb='1'}_kbTap=null}});
 </script><div id="toast"><span class="tick">✓</span>Saved</div></body></html>
