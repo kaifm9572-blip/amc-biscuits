@@ -838,6 +838,17 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   // ---------- Billing ----------
+  num prevRate(dynamic shopId) {
+    for (final b in sales.reversed) {
+      if ('${b['shopId']}' != '$shopId') continue;
+      final items = (b['items'] as List?) ?? [];
+      if (items.isEmpty) continue;
+      final pr = nval(items.first['price']);
+      return items.every((i) => nval(i['price']) == pr) ? pr : 0;
+    }
+    return 0;
+  }
+
   num billTotal() {
     final rate = nval(rateC.text);
     num t = 0;
@@ -879,6 +890,8 @@ class _HomeShellState extends State<HomeShell> {
           shopPicker(billShopSearchC.text, (s) {
             setState(() {
               billShopId = s['id'];
+              final pr = prevRate(s['id']);
+              rateC.text = pr > 0 ? (pr == pr.round() ? '${pr.round()}' : '$pr') : '';
               billShopSearchC.text = '${s['name']}';
               billPickOpen = false;
             });
