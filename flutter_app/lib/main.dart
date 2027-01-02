@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import 'package:pdf/pdf.dart' as pdf;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
@@ -699,6 +700,22 @@ class _HomeShellState extends State<HomeShell> {
     return toggle ? kbWrap(c, tf) : tf;
   }
 
+  // calendar date picker (web date field pole)
+  Widget dateField(TextEditingController c) {
+    return GestureDetector(
+      onTap: () async {
+        final cur = DateTime.tryParse(c.text.trim()) ?? DateTime.now();
+        final picked = await showDatePicker(
+            context: context, initialDate: cur, firstDate: DateTime(2020), lastDate: DateTime(2100));
+        if (picked != null) {
+          setState(() => c.text =
+              '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}');
+        }
+      },
+      child: AbsorbPointer(child: field(c, 'YYYY-MM-DD', toggle: false)),
+    );
+  }
+
   Widget label(String t) => Padding(
         padding: const EdgeInsets.only(top: 14, bottom: 7),
         child: Text(t, style: const TextStyle(fontWeight: FontWeight.w700, color: mut, fontSize: 14.5)),
@@ -765,7 +782,6 @@ class _HomeShellState extends State<HomeShell> {
       ),
       child: Column(
         children: list
-            .take(30)
             .map((s) => ListTile(
                   dense: true,
                   title: Text('${s['name']}', style: const TextStyle(fontWeight: FontWeight.w700, color: ink)),
@@ -979,7 +995,7 @@ class _HomeShellState extends State<HomeShell> {
         const SizedBox(height: 10),
         SizedBox(width: double.infinity, child: payBtn('Credit', const Color(0xFFE11D48), Colors.white)),
         label('Bill date'),
-        field(billDateC, 'YYYY-MM-DD', toggle: false),
+        dateField(billDateC),
         const SizedBox(height: 8),
         ...products.map((p) {
           splitStock(p);
@@ -1119,7 +1135,7 @@ class _HomeShellState extends State<HomeShell> {
                 });
               }),
             label('Bill date'),
-            field(oldDateC, 'YYYY-MM-DD', toggle: false),
+            dateField(oldDateC),
             label('Amount (₹)'),
             field(oldAmtC, '', kb: TextInputType.number),
             label('Balance still to collect (₹)'),
@@ -1608,7 +1624,15 @@ class _HomeShellState extends State<HomeShell> {
             label('Price/kg (₹)'),
             kbWrap(
                 'price_${p['id']}',
-                TextField(
+                Focus(
+                  onFocusChange: (has) {
+                    if (!has && nval(priceC.text) != nval(p['price'])) {
+                      p['price'] = nval(priceC.text);
+                      save();
+                      setState(() {});
+                    }
+                  },
+                  child: TextField(
               controller: priceC,
               focusNode: kbNode('price_${p['id']}'),
               onTap: () => kbTap('price_${p['id']}'),
@@ -1626,6 +1650,7 @@ class _HomeShellState extends State<HomeShell> {
                 save();
                 setState(() {});
               },
+                  ),
                 )),
             label('Stock'),
             Row(children: [
@@ -1693,20 +1718,24 @@ class _HomeShellState extends State<HomeShell> {
       logo = pw.MemoryImage(bytes.buffer.asUint8List());
     } catch (_) {}
     final doc = pw.Document();
-    pw.Widget cell(String t, {bool bold = false, bool right = false}) => pw.Padding(
+    pw.Widget cell(String t, {bool bold = false, bool right = false, bool white = false}) => pw.Padding(
           padding: const pw.EdgeInsets.all(8),
           child: pw.Text(t,
               textAlign: right ? pw.TextAlign.right : pw.TextAlign.left,
-              style: pw.TextStyle(fontSize: 12, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
+              style: pw.TextStyle(
+                  fontSize: 12,
+                  color: white ? pdf.PdfColors.white : null,
+                  fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
         );
+    final navy = pdf.PdfColor.fromInt(0xFF14285A);
     doc.addPage(pw.Page(
       build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
         pw.Row(children: [
           if (logo != null) pw.Image(logo, width: 56, height: 56),
           pw.SizedBox(width: 12),
           pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Text('AMC', style: pw.TextStyle(fontSize: 30, fontWeight: pw.FontWeight.bold)),
-            pw.Text('AYZAK SWEETS', style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
+            pw.Text('AMC', style: pw.TextStyle(fontSize: 30, fontWeight: pw.FontWeight.bold, color: navy)),
+            pw.Text('AYZAK SWEETS', style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold, color: navy)),
             pw.Text('Sales Invoice'),
           ]),
         ]),
@@ -1718,21 +1747,38 @@ class _HomeShellState extends State<HomeShell> {
           border: pw.TableBorder.all(),
           columnWidths: const {0: pw.FlexColumnWidth(3), 1: pw.FlexColumnWidth(1), 2: pw.FlexColumnWidth(1.4), 3: pw.FlexColumnWidth(1.4)},
           children: [
-            pw.TableRow(children: [cell('Item', bold: true), cell('Qty', bold: true, right: true), cell('Rate', bold: true, right: true), cell('Amount', bold: true, right: true)]),
+            pw.TableRow(
+                decoration: pw.BoxDecoration(color: navy),
+                children: [
+                  cell('Item', bold: true, white: true),
+                  cell('Qty', bold: true, right: true, white: true),
+                  cell('Rate', bold: true, right: true, white: true),
+                  cell('Amount', bold: true, right: true, white: true)
+                ]),
             ...items.map((i) => pw.TableRow(children: [
                   cell('${i['name']}'),
                   cell('${i['qty']}', right: true),
                   cell(money(nval(i['price'])), right: true),
                   cell(money(nval(i['qty']) * nval(i['price'])), right: true),
                 ])),
-            pw.TableRow(children: [cell(''), cell(''), cell('Old Balance', bold: true), cell(money(old), bold: true, right: true)]),
-            pw.TableRow(children: [cell(''), cell(''), cell('Total', bold: true), cell(money(nval(b['total'])), bold: true, right: true)]),
-            pw.TableRow(children: [cell(''), cell(''), cell('Paid', bold: true), cell(money(nval(b['paid'])), bold: true, right: true)]),
+            pw.TableRow(children: [cell('Old Balance'), cell(''), cell(''), cell(money(old), right: true)]),
             pw.TableRow(children: [
               cell(''),
               cell(''),
-              cell('BALANCE DUE', bold: true),
-              cell(money(nval(b['total']) - nval(b['paid'])), bold: true, right: true),
+              cell('Total', bold: true, right: true),
+              cell(money(nval(b['total']) + old), bold: true, right: true)
+            ]),
+            pw.TableRow(children: [
+              cell(''),
+              cell(''),
+              cell('Paid', right: true),
+              cell(money(nval(b['paid'])), right: true)
+            ]),
+            pw.TableRow(decoration: pw.BoxDecoration(color: navy), children: [
+              cell(''),
+              cell(''),
+              cell('Balance', bold: true, right: true, white: true),
+              cell(money(nval(b['total']) + old - nval(b['paid'])), bold: true, right: true, white: true),
             ]),
           ],
         ),
@@ -1769,8 +1815,8 @@ class _HomeShellState extends State<HomeShell> {
               Image.asset('assets/logo-c.png', width: 56, height: 56),
               const SizedBox(width: 12),
               const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('AMC', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Color(0xFF14213D))),
-                Text('AYZAK SWEETS', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF14213D))),
+                Text('AMC', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Color(0xFF14285A))),
+                Text('AYZAK SWEETS', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF14285A))),
                 Text('Sales Invoice'),
               ]),
             ]),
@@ -1783,7 +1829,7 @@ class _HomeShellState extends State<HomeShell> {
               columnWidths: const {0: FlexColumnWidth(3), 1: FlexColumnWidth(1), 2: FlexColumnWidth(1.4), 3: FlexColumnWidth(1.4)},
               children: [
                 const TableRow(
-                  decoration: BoxDecoration(color: Color(0xFF14213D)),
+                  decoration: BoxDecoration(color: Color(0xFF14285A)),
                   children: [
                     Padding(padding: EdgeInsets.all(10), child: Text('Item', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
                     Padding(padding: EdgeInsets.all(10), child: Text('Qty', textAlign: TextAlign.right, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
@@ -1798,29 +1844,32 @@ class _HomeShellState extends State<HomeShell> {
                       Padding(padding: const EdgeInsets.all(10), child: Text(money(nval(i['qty']) * nval(i['price'])), textAlign: TextAlign.right)),
                     ])),
                 TableRow(children: [
+                  const Padding(padding: EdgeInsets.all(10), child: Text('Old Balance')),
                   const SizedBox.shrink(),
                   const SizedBox.shrink(),
-                  const Padding(padding: EdgeInsets.all(10), child: Text('Old Balance', style: TextStyle(fontWeight: FontWeight.w800))),
-                  Padding(padding: const EdgeInsets.all(10), child: Text(money(old), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w800))),
+                  Padding(padding: const EdgeInsets.all(10), child: Text(money(old), textAlign: TextAlign.right)),
                 ]),
                 TableRow(children: [
                   const SizedBox.shrink(),
                   const SizedBox.shrink(),
-                  const Padding(padding: EdgeInsets.all(10), child: Text('Total', style: TextStyle(fontWeight: FontWeight.w800))),
-                  Padding(padding: const EdgeInsets.all(10), child: Text(money(nval(b['total'])), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w800))),
+                  const Padding(padding: EdgeInsets.all(10), child: Text('Total', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.w800))),
+                  Padding(padding: const EdgeInsets.all(10), child: Text(money(nval(b['total']) + old), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w800))),
                 ]),
                 TableRow(children: [
                   const SizedBox.shrink(),
                   const SizedBox.shrink(),
-                  const Padding(padding: EdgeInsets.all(10), child: Text('Paid', style: TextStyle(fontWeight: FontWeight.w800))),
-                  Padding(padding: const EdgeInsets.all(10), child: Text(money(nval(b['paid'])), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w800))),
+                  const Padding(padding: EdgeInsets.all(10), child: Text('Paid', textAlign: TextAlign.right)),
+                  Padding(padding: const EdgeInsets.all(10), child: Text(money(nval(b['paid'])), textAlign: TextAlign.right)),
                 ]),
-                TableRow(children: [
-                  const SizedBox.shrink(),
-                  const SizedBox.shrink(),
-                  const Padding(padding: EdgeInsets.all(10), child: Text('BALANCE DUE', style: TextStyle(fontWeight: FontWeight.w900))),
-                  Padding(padding: const EdgeInsets.all(10), child: Text(money(nval(b['total']) - nval(b['paid'])), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w900))),
-                ]),
+                TableRow(
+                  decoration: const BoxDecoration(color: Color(0xFF14285A)),
+                  children: [
+                    const SizedBox.shrink(),
+                    const SizedBox.shrink(),
+                    const Padding(padding: EdgeInsets.all(10), child: Text('Balance', textAlign: TextAlign.right, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                    Padding(padding: const EdgeInsets.all(10), child: Text(money(nval(b['total']) + old - nval(b['paid'])), textAlign: TextAlign.right, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                  ],
+                ),
               ],
             ),
           ]),
@@ -1874,7 +1923,7 @@ class _HomeShellState extends State<HomeShell> {
 
   Widget billsPage() {
     final list = fzList(sales.reversed.toList(), billsSearchC.text,
-        (b) => '${shopById(b['shopId'])?['name'] ?? b['payMethod'] ?? ''}');
+        (b) => '${shopById(b['shopId'])?['name'] ?? 'Cash'} ${b['date'] ?? ''}');
     return ListView(padding: const EdgeInsets.fromLTRB(10, 10, 10, 24), children: [
       field(billsSearchC, 'Search by shop name', onChanged: (_) => setState(() {})),
       const SizedBox(height: 12),
@@ -2021,7 +2070,7 @@ class _HomeShellState extends State<HomeShell> {
                   const Text('AMC', style: TextStyle(color: cream, fontSize: 36, fontWeight: FontWeight.w900, height: 1)),
                   const Text('Ayzak Sweets', style: TextStyle(color: cream, fontSize: 19, fontWeight: FontWeight.w800)),
                   Text(title, style: const TextStyle(color: Color(0xFFCFE6D4), fontSize: 17, fontWeight: FontWeight.w600)),
-                  const Text('v1.0', style: TextStyle(color: Color(0xFFA9CBB2), fontSize: 13, fontWeight: FontWeight.w700)),
+                  const Text('v1.1', style: TextStyle(color: Color(0xFFA9CBB2), fontSize: 13, fontWeight: FontWeight.w700)),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
