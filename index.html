@@ -229,7 +229,7 @@ window.setPrice=(id,v)=>{db.products.find(p=>p.id==id).price=+v||0;save()};
 window.stockStep=(id,d,who)=>{let p=db.products.find(x=>x.id==id);if(!p)return;splitStock(p);let before=who=='Rahamath'?p.stockRahamath:p.stockBava;if(who=='Rahamath')p.stockRahamath=Math.max(0,p.stockRahamath+d);else p.stockBava=Math.max(0,p.stockBava+d);let delta=(who=='Rahamath'?p.stockRahamath:p.stockBava)-before;let pur=(db.purchases||[]).slice().reverse().find(x=>x.productId==id&&(x.name||'Bava')==(who||'Bava'));if(pur&&delta)pur.qty=Math.max(0,(pur.qty||0)+delta);splitStock(p);clearTimeout(window._stT);window._stT=setTimeout(save,600);let el=document.getElementById('stocknum'+id+(who||'Bava'));if(el)el.textContent=who=='Rahamath'?p.stockRahamath:p.stockBava};window.loadStock=(id,who)=>{let p=db.products.find(p=>p.id==id);splitStock(p);let v=+document.getElementById('load'+id+(who||'Bava')).value||0;if(who=='Rahamath')p.stockRahamath+=v;else p.stockBava+=v;splitStock(p);save();render()};
 window.exportData=()=>{db.lastBackup=Date.now();save();render();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='amc-backup.json';a.click()};
 window.importData=input=>{let f=input.files[0];if(!f)return;f.text().then(t=>{db=JSON.parse(t);save();render()})};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 // ---- PIN lock (fixed PIN, every open) ----
 const pinHash=pin=>{let h1=5381,h2=52711;const str='amc-pin-salt:'+pin;for(let r=0;r<10000;r++){for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)+c)>>>0}}return h1.toString(16)+'-'+h2.toString(16)};
 const PIN_HASH='1bbb3905-609b3be7';
@@ -244,8 +244,10 @@ window.pinKey=k=>{if(k=='⌫'){_pinBuf=_pinBuf.slice(0,-1);pinDots();return}if(_
 if(+localStorage.getItem('amc_pin_until')>Date.now())pinUnlock();else pinShow();
 
 render();
-document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))document.body.classList.add('kb-open')});document.addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))document.body.classList.remove('kb-open')},150));let _kbTap=null;const _kbIn=t=>t&&t.matches&&t.matches('input')&&t.type!='date'&&t.type!='file';
-document.addEventListener(window.PointerEvent?'pointerdown':'touchstart',e=>{let t=e.target;_kbTap=_kbIn(t)?{t:t,was:document.activeElement===t&&t.dataset._kb=='1',at:Date.now()}:null},true);
-document.addEventListener('focusin',e=>{if(_kbIn(e.target))e.target.dataset._kb='1'});
-document.addEventListener('click',e=>{let t=e.target;if(_kbIn(t)){if(_kbTap&&_kbTap.t===t&&_kbTap.was&&Date.now()-_kbTap.at<1000){t.dataset._kb='0';t.blur();['billpick','oldpick','puritemlist'].forEach(id=>{let b=document.getElementById(id);if(b){if(id=='puritemlist')b.style.display='none';else b.innerHTML=''}})}else{t.dataset._kb='1'}_kbTap=null}});
+document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))document.body.classList.add('kb-open')});document.addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))document.body.classList.remove('kb-open')},150));let _kbSuppress=null;const _kbIn=t=>t&&t.matches&&t.matches('input')&&t.type!='date'&&t.type!='file';
+const _kbClose=t=>{['billpick','oldpick','puritemlist'].forEach(id=>{let b=document.getElementById(id);if(b){if(id=='puritemlist'){if(b.style.display=='block'&&t.id=='puritemsearch')t.value='';b.style.display='none'}else b.innerHTML=''}});t.blur();if(document.activeElement===t)t.blur()};
+const _kbDown=e=>{let t=e.target;if(!_kbIn(t))return;let now=Date.now();if(document.activeElement===t){e.preventDefault();e.stopPropagation();_kbSuppress={t:t,at:now};_kbClose(t);setTimeout(()=>{if(document.activeElement===t)t.blur()},0);setTimeout(()=>{if(document.activeElement===t)t.blur()},60)}};
+document.addEventListener('touchstart',_kbDown,{capture:true,passive:false});
+document.addEventListener('pointerdown',_kbDown,{capture:true,passive:false});
+document.addEventListener('click',e=>{if(_kbSuppress&&e.target===_kbSuppress.t&&Date.now()-_kbSuppress.at<800){e.preventDefault();e.stopPropagation();_kbSuppress=null}},true);
 </script><div id="toast"><span class="tick">✓</span>Saved</div></body></html>

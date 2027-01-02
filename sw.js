@@ -1,3 +1,3 @@
-self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open('amc184').then(c=>c.addAll(['.','index.html','logo-c.png','icon-192.png','apple-touch-icon.png','manifest.json'])))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!='amc184').map(k=>caches.delete(k))))))});
+self.addEventListener('fetch',e=>{let u=new URL(e.request.url);let html=e.request.mode=='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('index.html');e.respondWith(fetch(e.request,html?{cache:'no-store'}:{}).catch(()=>caches.match(e.request)))});
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open('amc185').then(c=>c.addAll(['.','index.html','logo-c.png','icon-192.png','apple-touch-icon.png','manifest.json'])))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!='amc185').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
