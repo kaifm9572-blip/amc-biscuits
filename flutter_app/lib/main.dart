@@ -154,18 +154,19 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   bool kbFirst() {
-    final kbOpen = MediaQuery.of(context).viewInsets.bottom > 0 || billPickOpen || oldPickOpen || purListOpen;
-    if (!kbOpen) return false;
-    FocusManager.instance.primaryFocus?.unfocus();
-    SystemChannels.textInput.invokeMethod('TextInput.hide');
-    setState(() {
-      billPickOpen = false;
-      oldPickOpen = false;
-      purListOpen = false;
-    });
-    return true;
+    final kbOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+    if (kbOpen) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      SystemChannels.textInput.invokeMethod('TextInput.hide');
+      setState(() { billPickOpen = false; oldPickOpen = false; });
+      return true;
+    }
+    if (billPickOpen || oldPickOpen || purListOpen) {
+      setState(() { billPickOpen = false; oldPickOpen = false; purListOpen = false; });
+      return true;
+    }
+    return false;
   }
-
   void backPage() {
     if (kbFirst()) return;
     hist.clear();
