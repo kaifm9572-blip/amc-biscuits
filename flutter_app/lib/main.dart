@@ -602,13 +602,29 @@ class _HomeShellState extends State<HomeShell> {
         ),
       );
 
+  // first tap keyboard open, second tap keyboard close (like web)
+  final Map<Object, FocusNode> _kbFocus = {};
+  final Map<Object, bool> _kbWas = {};
+  FocusNode kbNode(Object key) => _kbFocus.putIfAbsent(key, () => FocusNode());
+  Widget kbWrap(Object key, Widget child) =>
+      Listener(onPointerDown: (_) => _kbWas[key] = kbNode(key).hasFocus, child: child);
+  void kbTap(Object key) {
+    if (_kbWas[key] == true) kbNode(key).unfocus();
+  }
+
   Widget field(TextEditingController c, String hint,
-      {TextInputType? kb, ValueChanged<String>? onChanged, VoidCallback? onTap, bool readOnly = false}) {
-    return TextField(
+      {TextInputType? kb, ValueChanged<String>? onChanged, VoidCallback? onTap, bool readOnly = false, bool toggle = true}) {
+    final tf = TextField(
       controller: c,
+      focusNode: toggle ? kbNode(c) : null,
       keyboardType: kb,
       onChanged: onChanged,
-      onTap: onTap,
+      onTap: toggle
+          ? () {
+              onTap?.call();
+              kbTap(c);
+            }
+          : onTap,
       readOnly: readOnly,
       style: const TextStyle(fontWeight: FontWeight.w600, color: ink),
       decoration: InputDecoration(
@@ -622,6 +638,7 @@ class _HomeShellState extends State<HomeShell> {
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: bright, width: 1.5)),
       ),
     );
+    return toggle ? kbWrap(c, tf) : tf;
   }
 
   Widget label(String t) => Padding(
@@ -883,7 +900,7 @@ class _HomeShellState extends State<HomeShell> {
         const SizedBox(height: 10),
         SizedBox(width: double.infinity, child: payBtn('Credit', const Color(0xFFE11D48), Colors.white)),
         label('Bill date'),
-        field(billDateC, 'YYYY-MM-DD'),
+        field(billDateC, 'YYYY-MM-DD', toggle: false),
         const SizedBox(height: 8),
         ...products.map((p) {
           splitStock(p);
@@ -901,8 +918,12 @@ class _HomeShellState extends State<HomeShell> {
               ),
               SizedBox(
                 width: 88,
-                child: TextField(
+                child: kbWrap(
+                    qtyC[key]!,
+                    TextField(
                   controller: qtyC[key],
+                  focusNode: kbNode(qtyC[key]!),
+                  onTap: () => kbTap(qtyC[key]!),
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontWeight: FontWeight.w900, color: ink),
@@ -925,7 +946,7 @@ class _HomeShellState extends State<HomeShell> {
                     }
                     setState(() => billItems[key] = q);
                   },
-                ),
+                    )),
               ),
             ]),
           );
@@ -1018,7 +1039,7 @@ class _HomeShellState extends State<HomeShell> {
                 });
               }),
             label('Bill date'),
-            field(oldDateC, 'YYYY-MM-DD'),
+            field(oldDateC, 'YYYY-MM-DD', toggle: false),
             label('Amount (₹)'),
             field(oldAmtC, '', kb: TextInputType.number),
             label('Balance still to collect (₹)'),
@@ -1505,8 +1526,12 @@ class _HomeShellState extends State<HomeShell> {
               ),
             ]),
             label('Price/kg (₹)'),
-            TextField(
+            kbWrap(
+                'price_${p['id']}',
+                TextField(
               controller: priceC,
+              focusNode: kbNode('price_${p['id']}'),
+              onTap: () => kbTap('price_${p['id']}'),
               keyboardType: TextInputType.number,
               style: const TextStyle(fontWeight: FontWeight.w600, color: ink),
               decoration: InputDecoration(
@@ -1521,7 +1546,7 @@ class _HomeShellState extends State<HomeShell> {
                 save();
                 setState(() {});
               },
-            ),
+                )),
             label('Stock'),
             Row(children: [
               Expanded(
