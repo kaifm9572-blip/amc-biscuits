@@ -129,6 +129,10 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   Map<String, dynamic> db = {};
   bool loaded = false;
+  String pinMode = ''; // '' hidden, set1/set2 first time, chgOld/chgNew1/chgNew2 change
+  String pinBuf = '';
+  String pinFirst = '';
+  String pinErr = '';
   int page = 0; // 0 home 1 credits 2 shops 3 stock 4 bills
   bool billing = false;
   dynamic selShop;
@@ -250,6 +254,7 @@ class _HomeShellState extends State<HomeShell> {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('amc_v1');
     db = raw != null ? (jsonDecode(raw) as Map<String, dynamic>) : defaultDb();
+    if (prefs.getString('amc_pin') == null) pinMode = 'set1';
     seed();
     if (mounted) setState(() => loaded = true);
     await pullSync();
@@ -313,6 +318,151 @@ class _HomeShellState extends State<HomeShell> {
         pushSync();
       }
     } catch (_) {}
+  }
+
+
+  String pinHash(String pin) {
+    var h1 = 5381, h2 = 52711;
+    final str = 'amc-pin-salt:$pin';
+    for (var r = 0; r < 10000; r++) {
+      for (final c in str.codeUnits) {
+        h1 = (((h1 * 33) ^ c) & 0xffffffff);
+        h2 = ((h2 * 31) + c) & 0xffffffff;
+      }
+    }
+    return '${h1.toRadixString(16)}-${h2.toRadixString(16)}';
+  }
+
+  String get pinMsg => switch (pinMode) {
+        'set1' => 'Set PIN',
+        'set2' => 'PIN veendum adikku (confirm)',
+        'chgOld' => 'Pazhaya PIN adikku',
+        'chgNew1' => 'Puthiya PIN adikku',
+        'chgNew2' => 'Puthiya PIN veendum adikku',
+        _ => 'PIN',
+      };
+
+  void pinShow(String mode) => setState(() {
+        pinMode = mode;
+        pinBuf = '';
+        pinErr = '';
+      });
+
+  void pinFail(String msg) => setState(() {
+        pinErr = msg;
+        pinBuf = '';
+      });
+
+  Future<void> pinKey(String k) async {
+    if (k == '⌫') {
+      if (pinBuf.isNotEmpty) setState(() => pinBuf = pinBuf.substring(0, pinBuf.length - 1));
+      return;
+    }
+    if (pinBuf.length >= 4) return;
+    setState(() => pinBuf += k);
+    if (pinBuf.length < 4) return;
+    final pin = pinBuf;
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('amc_pin');
+    if (pinMode == 'set1') {
+      pinFirst = pin;
+      pinShow('set2');
+    } else if (pinMode == 'set2') {
+      if (pin == pinFirst) {
+        await prefs.setString('amc_pin', pinHash(pin));
+        setState(() { pinMode = ''; pinBuf = ''; pinFirst = ''; });
+        showToast('✓\nSaved');
+      } else {
+        pinFirst = '';
+        pinShow('set1');
+        pinFail('PIN match aayilla, veendum try cheyyu');
+      }
+    } else if (pinMode == 'chgOld') {
+      if (pinHash(pin) == saved) { pinShow('chgNew1'); } else { pinFail('Wrong PIN'); }
+    } else if (pinMode == 'chgNew1') {
+      pinFirst = pin;
+      pinShow('chgNew2');
+    } else if (pinMode == 'chgNew2') {
+      if (pin == pinFirst) {
+        await prefs.setString('amc_pin', pinHash(pin));
+        setState(() { pinMode = ''; pinBuf = ''; pinFirst = ''; });
+        showToast('✓\nSaved');
+      } else {
+        pinFirst = '';
+        pinShow('chgNew1');
+        pinFail('PIN match aayilla, veendum try cheyyu');
+      }
+    }
+  }
+
+  Widget pinOverlay() {
+    const keys = ['1','2','3','4','5','6','7','8','9','','0','⌫'];
+    return Positioned.fill(
+      child: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(colors: [Color(0xFF0E5A35), deep, Color(0xFF062E1C)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Image.asset('assets/logo-c.png', width: 84, height: 88),
+                const Text('AMC', style: TextStyle(color: cream, fontSize: 38, fontWeight: FontWeight.w900)),
+                const Text('Ayzak Sweets', style: TextStyle(color: Color(0xFFCFE6D4), fontSize: 19, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 26),
+                Text(pinMsg, textAlign: TextAlign.center, style: const TextStyle(color: cream, fontSize: 20, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 14),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  for (var i = 0; i < 4; i++)
+                    Container(
+                      width: 18, height: 18,
+                      margin: const EdgeInsets.symmetric(horizontal: 8),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: i < pinBuf.length ? Colors.white : Colors.transparent,
+                        border: Border.all(color: const Color(0xFFCFE6D4), width: 2.5),
+                      ),
+                    ),
+                ]),
+                const SizedBox(height: 8),
+                SizedBox(height: 22, child: Text(pinErr, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFB4A8), fontWeight: FontWeight.w800))),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: 76 * 3 + 28,
+                  child: GridView.count(
+                    crossAxisCount: 3,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 14,
+                    children: [
+                      for (final k in keys)
+                        k.isEmpty
+                            ? const SizedBox()
+                            : ElevatedButton(
+                                onPressed: () => pinKey(k),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white.withOpacity(0.13),
+                                  foregroundColor: Colors.white,
+                                  shape: const CircleBorder(),
+                                  padding: EdgeInsets.zero,
+                                  textStyle: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+                                ),
+                                child: Text(k),
+                              ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const Text('PIN marannal app data clear cheyyanam, data sync-il ninnu varum',
+                    textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFA9CBB2), fontSize: 13, height: 1.5)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   // ---------- derived ----------
@@ -1672,6 +1822,8 @@ class _HomeShellState extends State<HomeShell> {
           await f.writeAsString(jsonEncode(db));
           await Share.shareXFiles([XFile(f.path)], text: 'AMC backup');
         }, dark: true),
+        const SizedBox(height: 12),
+        btn('Change PIN', () => pinShow('chgOld'), dark: true),
         label('Import backup'),
         btn('Choose backup file', () async {
           final res = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['json'], withData: true);
@@ -1778,6 +1930,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
           Expanded(child: body),
         ]),
+        if (pinMode.isNotEmpty) pinOverlay(),
         if (toastText != null)
           Center(
             child: Container(
