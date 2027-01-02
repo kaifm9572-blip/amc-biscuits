@@ -129,7 +129,8 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   Map<String, dynamic> db = {};
   bool loaded = false;
-  String pinMode = ''; // '' hidden, set1/set2 first time, chgOld/chgNew1/chgNew2 change
+  String pinMode = 'unlock'; // '' hidden, 'unlock' every open (fixed PIN)
+  int pinShake = 0;
   String pinBuf = '';
   String pinFirst = '';
   String pinErr = '';
@@ -254,7 +255,6 @@ class _HomeShellState extends State<HomeShell> {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('amc_v1');
     db = raw != null ? (jsonDecode(raw) as Map<String, dynamic>) : defaultDb();
-    if (prefs.getString('amc_pin') == null) pinMode = 'set1';
     seed();
     if (mounted) setState(() => loaded = true);
     await pullSync();
@@ -333,14 +333,7 @@ class _HomeShellState extends State<HomeShell> {
     return '${h1.toRadixString(16)}-${h2.toRadixString(16)}';
   }
 
-  String get pinMsg => switch (pinMode) {
-        'set1' => 'Set PIN',
-        'set2' => 'PIN veendum adikku (confirm)',
-        'chgOld' => 'Pazhaya PIN adikku',
-        'chgNew1' => 'Puthiya PIN adikku',
-        'chgNew2' => 'Puthiya PIN veendum adikku',
-        _ => 'PIN',
-      };
+  String get pinMsg => 'PIN adikku';
 
   void pinShow(String mode) => setState(() {
         pinMode = mode;
@@ -351,6 +344,7 @@ class _HomeShellState extends State<HomeShell> {
   void pinFail(String msg) => setState(() {
         pinErr = msg;
         pinBuf = '';
+        pinShake++;
       });
 
   Future<void> pinKey(String k) async {
@@ -362,36 +356,10 @@ class _HomeShellState extends State<HomeShell> {
     setState(() => pinBuf += k);
     if (pinBuf.length < 4) return;
     final pin = pinBuf;
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString('amc_pin');
-    if (pinMode == 'set1') {
-      pinFirst = pin;
-      pinShow('set2');
-    } else if (pinMode == 'set2') {
-      if (pin == pinFirst) {
-        await prefs.setString('amc_pin', pinHash(pin));
-        setState(() { pinMode = ''; pinBuf = ''; pinFirst = ''; });
-        showToast('✓\nSaved');
-      } else {
-        pinFirst = '';
-        pinShow('set1');
-        pinFail('PIN match aayilla, veendum try cheyyu');
-      }
-    } else if (pinMode == 'chgOld') {
-      if (pinHash(pin) == saved) { pinShow('chgNew1'); } else { pinFail('Wrong PIN'); }
-    } else if (pinMode == 'chgNew1') {
-      pinFirst = pin;
-      pinShow('chgNew2');
-    } else if (pinMode == 'chgNew2') {
-      if (pin == pinFirst) {
-        await prefs.setString('amc_pin', pinHash(pin));
-        setState(() { pinMode = ''; pinBuf = ''; pinFirst = ''; });
-        showToast('✓\nSaved');
-      } else {
-        pinFirst = '';
-        pinShow('chgNew1');
-        pinFail('PIN match aayilla, veendum try cheyyu');
-      }
+    if (pinHash(pin) == '1bbb3905-609b3be7') {
+      setState(() { pinMode = ''; pinBuf = ''; pinFirst = ''; pinErr = ''; });
+    } else {
+      pinFail('Wrong PIN');
     }
   }
 
@@ -413,7 +381,13 @@ class _HomeShellState extends State<HomeShell> {
                 const SizedBox(height: 26),
                 Text(pinMsg, textAlign: TextAlign.center, style: const TextStyle(color: cream, fontSize: 20, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 14),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                TweenAnimationBuilder<double>(
+                  key: ValueKey(pinShake),
+                  tween: Tween(begin: pinShake == 0 ? 0 : -10, end: 0),
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.elasticOut,
+                  builder: (_, dx, child) => Transform.translate(offset: Offset(dx, 0), child: child),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (var i = 0; i < 4; i++)
                     Container(
                       width: 18, height: 18,
@@ -424,7 +398,8 @@ class _HomeShellState extends State<HomeShell> {
                         border: Border.all(color: const Color(0xFFCFE6D4), width: 2.5),
                       ),
                     ),
-                ]),
+                  ]),
+                ),
                 const SizedBox(height: 8),
                 SizedBox(height: 22, child: Text(pinErr, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFB4A8), fontWeight: FontWeight.w800))),
                 const SizedBox(height: 10),
@@ -455,7 +430,7 @@ class _HomeShellState extends State<HomeShell> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text('PIN marannal app data clear cheyyanam, data sync-il ninnu varum',
+                const Text('PIN marannal Kaif-inodu chodikkuka',
                     textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFA9CBB2), fontSize: 13, height: 1.5)),
               ]),
             ),
@@ -1836,7 +1811,6 @@ class _HomeShellState extends State<HomeShell> {
           await Share.shareXFiles([XFile(f.path)], text: 'AMC backup');
         }, dark: true),
         const SizedBox(height: 12),
-        btn('Change PIN', () => pinShow('chgOld'), dark: true),
         label('Import backup'),
         btn('Choose backup file', () async {
           final res = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['json'], withData: true);
