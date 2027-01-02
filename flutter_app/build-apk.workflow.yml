@@ -1,0 +1,62 @@
+name: Build AMC APK
+
+on:
+  push:
+    paths:
+      - 'flutter_app/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Scaffold Android project and copy app source
+        run: |
+          flutter create --platforms=android --org com.amc --project-name amc_ayzak_sweets /tmp/amc_app
+          cp -r flutter_app/lib /tmp/amc_app/
+          cp flutter_app/pubspec.yaml /tmp/amc_app/pubspec.yaml
+          mkdir -p /tmp/amc_app/assets
+          cp logo-c.png /tmp/amc_app/assets/logo-c.png
+          # App name + internet permission
+          sed -i 's/android:label="[^"]*"/android:label="AMC Ayzak Sweets"/' /tmp/amc_app/android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' /tmp/amc_app/android/app/src/main/AndroidManifest.xml || \
+            sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' /tmp/amc_app/android/app/src/main/AndroidManifest.xml
+          # Launcher icon from the AMC logo
+          for d in /tmp/amc_app/android/app/src/main/res/mipmap-*; do
+            [ -d "$d" ] && cp logo-c.png "$d/ic_launcher.png" || true
+          done
+          cat /tmp/amc_app/android/app/src/main/AndroidManifest.xml
+
+      - name: Build release APK (debug signing, private use)
+        working-directory: /tmp/amc_app
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings || true
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/AMC-Ayzak-Sweets.apk"
+          ls -lh "$GITHUB_WORKSPACE/AMC-Ayzak-Sweets.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AMC-Ayzak-Sweets-apk
+          path: AMC-Ayzak-Sweets.apk
+
+      - name: Publish APK to apk-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create apk-latest AMC-Ayzak-Sweets.apk \
+            --title "AMC Ayzak Sweets APK" \
+            --notes "Latest Flutter APK (debug-signed, private use). Install on Android; allow install from this source if asked." \
+          || gh release upload apk-latest AMC-Ayzak-Sweets.apk --clobber
