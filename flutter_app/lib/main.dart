@@ -136,6 +136,27 @@ class _HomeShellState extends State<HomeShell> {
   String pinErr = '';
   int page = 0; // 0 home 1 credits 2 shops 3 stock 4 bills
   bool billing = false;
+  final List<String> hist = [];
+  String curKey() => billing ? 'billing' : const ['home', 'credits', 'shops', 'stock', 'bills'][page];
+  void applyKey(String k) {
+    if (k == 'billing') {
+      billing = true;
+    } else {
+      billing = false;
+      page = const ['home', 'credits', 'shops', 'stock', 'bills'].indexOf(k);
+    }
+    selShop = null;
+  }
+
+  void goKey(String k) {
+    if (curKey() != k) hist.add(curKey());
+    setState(() => applyKey(k));
+  }
+
+  void backPage() {
+    final p = hist.isNotEmpty ? hist.removeLast() : 'home';
+    setState(() => applyKey(p));
+  }
   dynamic selShop;
   bool selFromCredits = false;
   bool saleOpen = false;
@@ -814,10 +835,10 @@ class _HomeShellState extends State<HomeShell> {
           child: SizedBox(
             height: 86,
             child: ElevatedButton(
-              onPressed: () => setState(() {
-                billing = true;
+              onPressed: () {
                 billPay = 'Cash';
-              }),
+                goKey('billing');
+              },
               style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF159A4C),
                   foregroundColor: Colors.white,
@@ -832,7 +853,7 @@ class _HomeShellState extends State<HomeShell> {
           child: SizedBox(
             height: 86,
             child: ElevatedButton(
-              onPressed: () => setState(() => page = 3),
+              onPressed: () => goKey('stock'),
               style: ElevatedButton.styleFrom(
                   backgroundColor: deep,
                   foregroundColor: Colors.white,
@@ -1020,6 +1041,7 @@ class _HomeShellState extends State<HomeShell> {
             billPay = 'Cash';
             billing = false;
             page = 0;
+            hist.clear();
             rateC.clear();
             paidC.clear();
             billShopSearchC.clear();
@@ -1921,8 +1943,27 @@ class _HomeShellState extends State<HomeShell> {
               gradient: LinearGradient(colors: [Color(0xFF0E5A35), deep, deep2], begin: Alignment.topLeft, end: Alignment.bottomRight),
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
             ),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Image.asset('assets/logo-c.png', width: 50, height: 52),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Column(children: [
+                Image.asset('assets/logo-c.png', width: 50, height: 52),
+                const SizedBox(height: 8),
+                Visibility(
+                  visible: selShop == null && curKey() != 'home',
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: IconButton(
+                    onPressed: backPage,
+                    icon: const Icon(Icons.chevron_left, color: cream),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white.withOpacity(0.13),
+                      side: BorderSide(color: Colors.white.withOpacity(0.28), width: 1.5),
+                      fixedSize: const Size(42, 42),
+                      padding: EdgeInsets.zero,
+                    ),
+                  ),
+                ),
+              ]),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2005,11 +2046,8 @@ class _HomeShellState extends State<HomeShell> {
           elevation: 0,
           indicatorColor: grn,
           selectedIndex: billing ? 0 : page,
-          onDestinationSelected: (i) => setState(() {
-            page = i;
-            billing = false;
-            selShop = null;
-          }),
+          onDestinationSelected: (i) =>
+              goKey(const ['home', 'credits', 'shops', 'stock', 'bills'][i]),
           destinations: const [
             NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home, color: Colors.white), label: 'Home'),
             NavigationDestination(icon: Icon(Icons.credit_card_outlined), selectedIcon: Icon(Icons.credit_card, color: Colors.white), label: 'Credits'),
