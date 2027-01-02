@@ -605,11 +605,33 @@ class _HomeShellState extends State<HomeShell> {
   // first tap keyboard open, second tap keyboard close (like web)
   final Map<Object, FocusNode> _kbFocus = {};
   final Map<Object, bool> _kbWas = {};
-  FocusNode kbNode(Object key) => _kbFocus.putIfAbsent(key, () => FocusNode());
+  final Map<Object, int> _kbSuppressUntil = {};
+  FocusNode kbNode(Object key) => _kbFocus.putIfAbsent(key, () {
+        final node = FocusNode();
+        node.addListener(() {
+          // TextField tap handling re-requests focus after onTap; if this
+          // focus gain is from the second (closing) tap, drop it again.
+          if (node.hasFocus &&
+              DateTime.now().millisecondsSinceEpoch < (_kbSuppressUntil[key] ?? 0)) {
+            node.unfocus();
+            SystemChannels.textInput.invokeMethod('TextInput.hide');
+          }
+        });
+        return node;
+      });
   Widget kbWrap(Object key, Widget child) =>
       Listener(onPointerDown: (_) => _kbWas[key] = kbNode(key).hasFocus, child: child);
   void kbTap(Object key) {
-    if (_kbWas[key] == true) kbNode(key).unfocus();
+    if (_kbWas[key] == true) {
+      _kbWas[key] = false;
+      _kbSuppressUntil[key] = DateTime.now().millisecondsSinceEpoch + 600;
+      kbNode(key).unfocus();
+      SystemChannels.textInput.invokeMethod('TextInput.hide');
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        kbNode(key).unfocus();
+        SystemChannels.textInput.invokeMethod('TextInput.hide');
+      });
+    }
   }
 
   Widget field(TextEditingController c, String hint,
