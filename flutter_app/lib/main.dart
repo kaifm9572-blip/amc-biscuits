@@ -154,7 +154,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   bool kbFirst() {
-    final kbOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+    final kbOpen = MediaQuery.of(context).viewInsets.bottom > 0 || billPickOpen || oldPickOpen || purListOpen;
     if (!kbOpen) return false;
     FocusManager.instance.primaryFocus?.unfocus();
     SystemChannels.textInput.invokeMethod('TextInput.hide');
