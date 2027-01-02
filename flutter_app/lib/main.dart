@@ -791,18 +791,19 @@ class _HomeShellState extends State<HomeShell> {
     final bal = cr.fold<num>(0, (a, s) => a + nval(s['bal']));
     final stock = products.fold<num>(0, (a, p) => a + nval(p['stock']));
     return ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 24), children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SizedBox(
+        height: 160,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(
           child: GestureDetector(
             onTap: () => setState(() => saleOpen = !saleOpen),
-            child: AnimatedScale(
-              scale: saleOpen ? 1.05 : 1,
-              duration: const Duration(milliseconds: 250),
-              child: Container(
+            child: Stack(clipBehavior: Clip.none, children: [
+              Container(
+                height: 160,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(colors: [Color(0xFF0E5A35), deep2], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: saleOpen ? const BorderRadius.vertical(top: Radius.circular(24)) : BorderRadius.circular(24),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Row(children: [
@@ -812,21 +813,35 @@ class _HomeShellState extends State<HomeShell> {
                   ]),
                   const SizedBox(height: 10),
                   Text(money(ts), style: const TextStyle(color: cream, fontSize: 32, fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 6),
+                  const Spacer(),
                   Text('Collected ${money(coll)}', style: const TextStyle(color: Color(0xFFBCDCC4), fontWeight: FontWeight.w600)),
-                  if (saleOpen) ...[
-                    const SizedBox(height: 8),
-                    Text('Cash ${money(cash)}', style: const TextStyle(color: cream, fontWeight: FontWeight.w800, fontSize: 15)),
-                    Text('GPay ${money(gpay)}', style: const TextStyle(color: cream, fontWeight: FontWeight.w800, fontSize: 15)),
-                  ],
                 ]),
               ),
-            ),
+              if (saleOpen)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 142,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF0D5533),
+                      borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+                      boxShadow: [BoxShadow(color: Color(0x59000000), blurRadius: 30, offset: Offset(0, 18))],
+                    ),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Cash ${money(cash)}', style: const TextStyle(color: cream, fontWeight: FontWeight.w800, fontSize: 15, height: 1.7)),
+                      Text('GPay ${money(gpay)}', style: const TextStyle(color: cream, fontWeight: FontWeight.w800, fontSize: 15, height: 1.7)),
+                    ]),
+                  ),
+                ),
+            ]),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Container(
+            height: 160,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: cardC, border: Border.all(color: lineC, width: 1.5), borderRadius: BorderRadius.circular(24)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -837,12 +852,13 @@ class _HomeShellState extends State<HomeShell> {
               ]),
               const SizedBox(height: 10),
               Text(money(bal), style: const TextStyle(color: redC, fontSize: 32, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 6),
+              const Spacer(),
               Text('${cr.length} shop${cr.length == 1 ? '' : 's'} to collect', style: const TextStyle(color: mut, fontWeight: FontWeight.w600)),
             ]),
           ),
         ),
-      ]),
+        ]),
+      ),
       const SizedBox(height: 12),
       Row(children: [
         Expanded(
