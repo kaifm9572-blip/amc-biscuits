@@ -371,7 +371,7 @@ class _HomeShellState extends State<HomeShell> {
     return '${h1.toRadixString(16)}-${h2.toRadixString(16)}';
   }
 
-  String get pinMsg => 'PIN adikku';
+  String get pinMsg => 'Enter PIN';
 
   void pinShow(String mode) => setState(() {
         pinMode = mode;
@@ -470,7 +470,7 @@ class _HomeShellState extends State<HomeShell> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text('PIN marannal Kaif-inodu chodikkuka',
+                const Text('Forgot PIN? Ask Kaif',
                     textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFA9CBB2), fontSize: 13, height: 1.5)),
               ]),
             ),
@@ -1056,8 +1056,8 @@ class _HomeShellState extends State<HomeShell> {
         const SizedBox(height: 16),
         btn('Save Bill', () {
           final total = billTotal();
-          if (billShopId == null) return say('Shop select cheyyu');
-          if (total == 0) return say('Items add cheyyu');
+          if (billShopId == null) return say('Select a shop');
+          if (total == 0) return say('Add items');
           final rate = nval(rateC.text);
           final items = products
               .where((p) => (billItems['${p['id']}'] ?? 0) > 0)
@@ -1144,9 +1144,9 @@ class _HomeShellState extends State<HomeShell> {
             field(oldNoteC, ''),
             const SizedBox(height: 14),
             btn('Add Old Bill', () {
-              if (oldShopId == null) return say('Shop select cheyyu');
+              if (oldShopId == null) return say('Select a shop');
               final amt = nval(oldAmtC.text);
-              if (amt == 0) return say('Amount venam');
+              if (amt == 0) return say('Enter amount');
               final bal = oldBalC.text.trim().isEmpty ? amt : nval(oldBalC.text);
               sales.add({
                 'id': DateTime.now().millisecondsSinceEpoch,
@@ -1213,7 +1213,7 @@ class _HomeShellState extends State<HomeShell> {
           const SizedBox(height: 14),
           btn('Add Shop', () {
             final n = sNameC.text.trim();
-            if (n.isEmpty) return say('Shop name venam');
+            if (n.isEmpty) return say('Enter shop name');
             if (shops.any((x) => '${x['name']}'.trim().toLowerCase() == n.toLowerCase())) {
               return say('Already exist');
             }
@@ -1296,7 +1296,7 @@ class _HomeShellState extends State<HomeShell> {
           const SizedBox(height: 12),
           btn('Save', () {
             final n = eNameC.text.trim();
-            if (n.isEmpty) return say('Shop name venam');
+            if (n.isEmpty) return say('Enter shop name');
             if (shops.any((x) => '${x['id']}' != '${s['id']}' && '${x['name']}'.trim().toLowerCase() == n.toLowerCase())) {
               return say('Already exist');
             }
@@ -1541,7 +1541,7 @@ class _HomeShellState extends State<HomeShell> {
             btn('Save', () {
               final n = newStockC.text.trim();
               if (n.isEmpty) return say('Name');
-              if (products.any((x) => '${x['name']}'.toLowerCase() == n.toLowerCase())) return say('Already und');
+              if (products.any((x) => '${x['name']}'.toLowerCase() == n.toLowerCase())) return say('Already exist');
               products.add({'id': DateTime.now().millisecondsSinceEpoch, 'name': n, 'price': 0, 'stock': 0, 'stockBava': 0, 'stockRahamath': 0});
               newStockC.clear();
               setState(() {});
@@ -1578,7 +1578,7 @@ class _HomeShellState extends State<HomeShell> {
           }),
           const SizedBox(height: 12),
           btn('Delete Bills', () {
-            askDel('Ella purchase bills-um delete cheyyamo?', () async {
+            askDel('Delete all purchase bills?', () async {
               await snap();
               db['purchases'] = [];
               setState(() {});
@@ -1690,7 +1690,7 @@ class _HomeShellState extends State<HomeShell> {
         );
       }),
       btn('Reset Stock', () {
-        askDel('Ella stock-um 0 aakkamo?', () async {
+        askDel('Reset all stock to 0?', () async {
           await snap();
           for (final p in products) {
             p['stock'] = 0;
@@ -1990,7 +1990,7 @@ class _HomeShellState extends State<HomeShell> {
         }, dark: true),
       ])),
       btn('Reset App', () {
-        askDel('Reset App? Data ellam povum — shops, bills, stock, credits.', () async {
+        askDel('Reset App? All data will be deleted — shops, bills, stock, credits.', () async {
           await snap();
           setState(() {
             db = defaultDb();
